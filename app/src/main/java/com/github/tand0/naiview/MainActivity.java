@@ -8,6 +8,7 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.github.tand0.naiview.databinding.ActivityMainBinding;
 
@@ -24,6 +25,10 @@ public class MainActivity extends AppCompatActivity {
 
     /** binding */
     private ActivityMainBinding binding;
+
+
+    /** view model */
+    private MainViewModel viewModel;
 
     /**
      * on create
@@ -43,22 +48,29 @@ public class MainActivity extends AppCompatActivity {
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true);
         }
+        if (viewModel == null) {
+            viewModel = new ViewModelProvider(this).get(MainViewModel.class);
+            viewModel.getLogLiveData().observe(this, newScore -> {
+                // データが更新されたら、自動的にここが実行されてUIが更新されます
+                MainActivity.this.onMyResume();
+            });
+        }
         //
         // load to the top
         MyApplication a = (MyApplication) this.getApplication();
-        a.loadInternal(this);
+        a.loadInternal(this, viewModel);
         //
         // version information
         try {
             String name = this.getPackageName();
             PackageManager pm = this.getPackageManager();
             PackageInfo info = pm.getPackageInfo(name, PackageManager.GET_META_DATA);
-            a.appendLog(this, "Version:" + info.versionName);
+            viewModel.appendLog("Version:" + info.versionName);
             //
             String message = getString(R.string.message);
-            a.appendLog(this, message);
+            viewModel.appendLog(message);
         } catch (PackageManager.NameNotFoundException e) {
-            a.appendLog(this, e.getMessage());
+            viewModel.appendLog(e.getMessage());
         }
 
         // Get intent, action and MIME type
@@ -108,7 +120,7 @@ public class MainActivity extends AppCompatActivity {
         if (a.action(MainActivity.this,v.getId())) {
             if (v instanceof Button) {
                 String text = ((Button)v).getText().toString();
-                a.appendLog(this,"Action: " + text);
+                viewModel.appendLog("Action: " + text);
             }
         }
     }
@@ -139,8 +151,12 @@ public class MainActivity extends AppCompatActivity {
      * repaint data
      */
     public void onMyResume() {
-        MyApplication application = (MyApplication) this.getApplication();
-        binding.textLog.setText(application.getLog());
+        String test = viewModel.getLogLiveData().getValue();
+        //
+        // テキストを設定する
+        binding.textLog.setText(test);
+        //
+        // 最下部までスクロールさせる
         binding.scrollView.fullScroll(View.FOCUS_DOWN);
     }
 }

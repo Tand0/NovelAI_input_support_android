@@ -116,8 +116,8 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
             matrixBaseValue = null;
             //
         } catch (Exception e) {
-            a.appendLog(activity, this.getClass().getName() + " onMyResume() failed");
-            a.appendLog(activity, e.getMessage());
+            a.appendLog(this.getClass().getName() + " onMyResume() failed");
+            a.appendLog(e.getMessage());
         }
     }
     public ScaleGestureDetector.OnScaleGestureListener mScaleGestureDetector = new ScaleGestureDetector.OnScaleGestureListener() {
@@ -292,7 +292,7 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         String imageReloadText = activity.getResources().getString(R.string.generate_image_reload);
         imageRloadButton.setText(imageReloadText);
         //
-        a.appendLog(activity, title);
+        a.appendLog(title);
         AlertDialog alertDialog = new AlertDialog.Builder(activity)
                 .setTitle(title)
                 .setView(dialogView)
@@ -328,7 +328,7 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         String movingModeText = "Action: " + activity.getResources().getString(R.string.mi_moving_mode);
         final MyApplication a =
                 ((MyApplication)activity.getApplication());
-        a.appendLog(activity,movingModeText);
+        a.appendLog(movingModeText);
         Toast.makeText(activity,R.string.mi_moving_mode,Toast.LENGTH_SHORT).show();
         //
         Intent intent = new Intent(activity, MIViewerActivity.class);

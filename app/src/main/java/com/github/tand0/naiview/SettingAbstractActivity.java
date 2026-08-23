@@ -74,9 +74,9 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
             try {
                 progress = preferences.getInt(idString, progress);
                 seekBarView.setValue(progress);
-                a.appendLog(this, "load:" + idString + ": " + progress + " : " + seekBarView.getDisplayValue());
+                a.appendLog("load:" + idString + ": " + progress + " : " + seekBarView.getDisplayValue());
             } catch(ClassCastException e) {
-                a.appendLog(this, e.getMessage());
+                a.appendLog( e.getMessage());
             }
         } else if (view instanceof EditText editText) {
             String idString = getIdString(a, view);
@@ -91,9 +91,9 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
                 if ((inputType & InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0) {
                     text = "***";
                 }
-                a.appendLog(this, "load:" + idString + ": " + text);
+                a.appendLog("load:" + idString + ": " + text);
             } catch(ClassCastException e) {
-                a.appendLog(this, e.getMessage());
+                a.appendLog(e.getMessage());
             }
         } else if (view instanceof SwitchCompat sm) {
             String idString = getIdString(a, view);
@@ -104,9 +104,9 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
             try {
                 checked = preferences.getBoolean(idString, checked);
                 sm.setChecked(checked);
-                a.appendLog(this, "load:" + idString + ": " + checked);
+                a.appendLog("load:" + idString + ": " + checked);
             } catch(ClassCastException e) {
-                a.appendLog(this, e.getMessage());
+                a.appendLog( e.getMessage());
             }
         } else if (view instanceof Spinner sm) {
             String idString = getIdString(a, view);
@@ -124,12 +124,12 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
                     Object target = sa.getItem(i);
                     if (preferencesText.equals(target.toString())) {
                         sm.setSelection(i);
-                        a.appendLog(this, "load:" + idString + ": " + preferencesText);
+                        a.appendLog("load:" + idString + ": " + preferencesText);
                         break;
                     }
                 }
             } catch(ClassCastException e) {
-                a.appendLog(this, e.getMessage());
+                a.appendLog(e.getMessage());
             }
         } else if (view instanceof ViewGroup vg) {
             for (int i = 0 ; i < vg.getChildCount() ; i++) {
@@ -157,7 +157,7 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
             }
             int progress = sb.getValue();
             editor.putInt(idString, progress);
-            a.appendLog(this, "save:" + idString + ": " + progress + " : " + sb.getDisplayValue());
+            a.appendLog("save:" + idString + ": " + progress + " : " + sb.getDisplayValue());
         } else if (view instanceof EditText editText) {
             String idString = getIdString(a, view);
             if (idString == null) {
@@ -169,7 +169,7 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
             if ((inputType & InputType.TYPE_TEXT_VARIATION_PASSWORD) != 0) {
                 text = "***";
             }
-            a.appendLog(this, "save:" + idString + ": " + text);
+            a.appendLog("save:" + idString + ": " + text);
         } else if (view instanceof SwitchCompat sm) {
             String idString = getIdString(a, view);
             if (idString == null) {
@@ -177,7 +177,7 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
             }
             boolean checked = sm.isChecked();
             editor.putBoolean(idString, checked);
-            a.appendLog(this, "save:" + idString + ": " + checked);
+            a.appendLog("save:" + idString + ": " + checked);
         } else if (view instanceof Spinner sm) {
             String idString = getIdString(a, view);
             if (idString == null) {
@@ -188,7 +188,7 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
                 return;
             }
             editor.putString(idString, item.toString());
-            a.appendLog(this, "save:" + idString + ": " + item);
+            a.appendLog("save:" + idString + ": " + item);
         } else if (view instanceof ViewGroup vg) {
             for (int i = 0 ; i < vg.getChildCount() ; i++) {
                 save(a,editor, vg.getChildAt(i));
@@ -204,7 +204,7 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
                 idString = idString.substring(index + 1);
             }
         } catch(android.content.res.Resources.NotFoundException e) {
-            a.appendLog(this, e.getMessage());
+            a.appendLog(e.getMessage());
         }
         return idString;
     }

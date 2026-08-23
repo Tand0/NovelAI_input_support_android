@@ -71,7 +71,7 @@ public class MainSettingActivity extends AppCompatActivity {
         if (a.action(MainSettingActivity.this,v.getId())) {
             if (v instanceof Button) {
                 String text = ((Button)v).getText().toString();
-                a.appendLog(this,"Action: " + text);
+                a.appendLog("Action: " + text);
             }
         }
     }

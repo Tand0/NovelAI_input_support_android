@@ -7,14 +7,14 @@ plugins {
 
 android {
     namespace 'com.github.tand0.naiview'
-    compileSdkVersion 'android-37.1-beta3'
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.github.tand0.naiview"
         minSdk 35
-        targetSdk 36
+        targetSdk 37
         versionCode 122
-        versionName "1.0.122"
+        versionName "1.0.123"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -38,8 +38,9 @@ android {
     testOptions {
         unitTests.returnDefaultValues = true
     }
-    buildToolsVersion = '36.0.0'
-    ndkVersion = '29.0.13599879 rc2'
+    buildToolsVersion = '37.0.0'
+    ndkVersion = '30.0.14904198 rc1'
+    compileSdkMinor 1
 }
 
 dependencies {

@@ -181,7 +181,7 @@ public class TreeActivity extends AppCompatActivity {
             text.append("\n");
             text.append(e.getMessage());
             text.append("\n");
-            a.appendLog(this,text.toString());
+            a.appendLog(text.toString());
             return;
         }
         try {
@@ -194,7 +194,7 @@ public class TreeActivity extends AppCompatActivity {
             text.append(e.getMessage());
             text.append("\n");
         }
-        a.appendLog(this,text.toString());
+        a.appendLog(text.toString());
     }
 
     /** save for callback */
@@ -237,7 +237,7 @@ public class TreeActivity extends AppCompatActivity {
             String text = e.getClass().getName() +
                     "\n" +
                     e.getMessage();
-            a.appendLog(this, text);
+            a.appendLog( text);
         }
     }
 }

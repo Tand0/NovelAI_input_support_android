@@ -118,7 +118,7 @@ public class ImageJumper {
         } catch (IllegalStateException e) {
             final MyApplication a =
                     ((MyApplication)activity.getApplication());
-            a.appendLog(activity,e.getMessage());
+            a.appendLog(e.getMessage());
         }
     }
     private void onMyFling() {
@@ -131,7 +131,7 @@ public class ImageJumper {
             } catch (IllegalStateException e) {
                 final MyApplication a =
                         ((MyApplication)activity.getApplication());
-                a.appendLog(activity,e.getMessage());
+                a.appendLog(e.getMessage());
             }
         } else {
             onMyNextFling();
@@ -180,6 +180,8 @@ public class ImageJumper {
                 }
             } catch (IllegalArgumentException e) {
                 // NONE
+            } catch (RuntimeException ex) {
+                System.out.println(ex.getMessage());
             }
         }
         int max = a.getUriEtcList().size() - 1;
@@ -196,9 +198,10 @@ public class ImageJumper {
             a.setImagePosition(index);
             loadForASFResult();
         } else if (swipeFlag == SWIPE_FLAG.IMAGE_LIST) {
-            int index = Math.clamp(max, 0, a.getImagePosition());
+            int imagePosition = a.getImagePosition();
+            int index = Math.clamp(imagePosition, 0, max);
             a.setImagePosition(index);
-            a.appendLog(activity,"Action: ImageList");
+            a.appendLog("Action: ImageList");
             Toast.makeText(activity,R.string.action_image_list,Toast.LENGTH_SHORT).show();
             Intent intent = new Intent(activity, ImageListActivity.class);
             resultImageListLauncher.launch(intent);
@@ -253,7 +256,7 @@ public class ImageJumper {
      */
     private void saveForASFResult(Uri uri) {
         MyApplication a = (MyApplication) activity.getApplication();
-        a.savingImageBuffer(activity,uri);
+        a.savingImageBuffer(uri);
         a.setImagePosition(0);
         a.getUriEtcList().clear();
         a.setDownloadFlag(false);

@@ -270,14 +270,14 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
     /**
      * insert or change text to JSON object
      *
-     * @param item           json object
+     * @param item           JSON object
      * @param text           insert or change text
      * @param targetMenuItem menu item
      */
     public void addText(JSONObject item, String text, TextType targetMenuItem) {
         TreeActivity ta = (TreeActivity) this.getContext();
         MyApplication a = (MyApplication) ta.getApplication();
-        a.appendLog(ta, "Action: Suggest");
+        a.appendLog("Action: Suggest");
         Intent intent = new Intent(ta, SuggestActivity.class);
         intent.putExtra(SuggestActivity.SUG_T_TYPE, targetMenuItem.toString());
         intent.putExtra(SuggestActivity.SUG_VALUE, text);

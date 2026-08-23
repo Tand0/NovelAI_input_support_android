@@ -977,8 +977,8 @@ public class MISurfaceView extends SurfaceView {
             this.bitmapBase = BitmapFactory.decodeStream(stream);
             //
         } catch (Exception e) {
-            this.myApplication.appendLog(this.getContext(), this.getClass().getName() + " onMyResume() failed");
-            this.myApplication.appendLog(this.getContext(), e.getMessage());
+            this.myApplication.appendLog(this.getClass().getName() + " onMyResume() failed");
+            this.myApplication.appendLog(e.getMessage());
         }
         if (getBitmapBase() == null) {
             return;

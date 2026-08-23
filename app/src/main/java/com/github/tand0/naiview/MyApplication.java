@@ -41,6 +41,8 @@ import com.github.tand0.naiview.miviewer.MIViewerData;
  * @author T.Ando
  */
 public class MyApplication  extends Application {
+    /** view model */
+    private MainViewModel viewModel;
 
     /** mime type GIF */
     public static final String IMAGE_PNG = "image/png";
@@ -82,38 +84,12 @@ public class MyApplication  extends Application {
         super.onCreate();
     }
 
-    /**
-     * log area
+    /** append log
+     * @param text log text
      */
-    private String log = "this is log.";
-
-    /**
-     * getter for log
-     *
-     * @return log
-     */
-    public String getLog() {
-        return this.log;
+    public void appendLog(String text) {
+        this.viewModel.appendLog(text);
     }
-    /**
-     * append log
-     *
-     * @param context activity
-     * @param message message
-     */
-    public void appendLog(Context context, String message) {
-        final int len = 10000;
-        this.log = this.log + "\n" + message;
-        if (len < this.log.length()) {
-            this.log = this.log.substring(this.log.length() - len);
-        }
-        if (context != null) {
-            if (context instanceof MainActivity) {
-                ((MainActivity) context).onMyResume();
-            }
-        }
-    }
-
     /**
      * prompt area
      */
@@ -408,7 +384,7 @@ public class MyApplication  extends Application {
         final boolean settingUpdate = getUpdateNAISetting(preferences);
         final boolean settingUpdateSeed = getUpdateNAISeed(preferences);
         if ((!settingExif) && (!settingUpdate) && (!settingUpdateSeed)) {
-            this.appendLog(context,"Not update image prompt");
+            viewModel.appendLog("Not update image prompt");
             return;
         }
         final SharedPreferences.Editor editor = preferences.edit();
@@ -519,7 +495,7 @@ public class MyApplication  extends Application {
             text.append("\n");
             text.append(e.getMessage());
         }
-        this.appendLog(context,text.toString());
+        viewModel.appendLog(text.toString());
     }
     protected void separateV3Prompt(boolean ok, String string) {
         if (string == null) {
@@ -692,7 +668,7 @@ public class MyApplication  extends Application {
             String text = e.getClass().getName() +
                     "\n" +
                     e.getMessage();
-            appendLog(context, text);
+            viewModel.appendLog(text);
         } finally {
             if (is != null) {
                 try {
@@ -704,7 +680,7 @@ public class MyApplication  extends Application {
         }
     }
 
-    public void savingImageBuffer(Context context,Uri uri) {
+    public void savingImageBuffer(Uri uri) {
         String text = "Save\n";
         try (OutputStream os = getContentResolver().openOutputStream(uri)) {
             if (os != null) {
@@ -715,7 +691,7 @@ public class MyApplication  extends Application {
                     "\n" +
                     e.getMessage();
         }
-        appendLog(context, text);
+        viewModel.appendLog(text);
     }
 
     /** key for preferences */
@@ -735,16 +711,18 @@ public class MyApplication  extends Application {
     /**
      * load to the top
      * @param context activity
+     * @param viewModel view model
      */
-    public void loadInternal(Context context) {
+    public void loadInternal(Context context, MainViewModel viewModel) {
         try {
+            this.viewModel = viewModel;
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
             String topString = preferences.getString(KEY_PROMPT,"");
             JSONArray top = new JSONArray(topString);
             this.setTop(top);
             preferences.edit().apply();
         } catch (JSONException e) {
-            appendLog(context,"Internal save data not fond");
+            viewModel.appendLog("Internal save data not fond");
         }
     }
 
