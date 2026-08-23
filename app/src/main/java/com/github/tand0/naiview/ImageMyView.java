@@ -20,6 +20,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.Locale;
 
@@ -92,7 +93,11 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
             a.updateImageBuffer(activity,null,null);
         }
         try (InputStream stream = new ByteArrayInputStream(a.getImageBuffer())){
-            Bitmap bitmap = BitmapFactory.decodeStream(stream);
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            Bitmap bitmap = BitmapFactory.decodeStream(stream, null, options);
+            if (bitmap == null) {
+                throw new IOException("BitmapFactory is failed");
+            }
             bitmapX = bitmap.getWidth();
             bitmapY = bitmap.getHeight();
             if ((bitmapX - bitmapY) != 0) {

@@ -974,7 +974,8 @@ public class MISurfaceView extends SurfaceView {
         }
         oldImageBuffer = this.myApplication.getImageBuffer();
         try (InputStream stream = new ByteArrayInputStream(oldImageBuffer)){
-            this.bitmapBase = BitmapFactory.decodeStream(stream);
+            BitmapFactory.Options options = new BitmapFactory.Options();
+            this.bitmapBase = BitmapFactory.decodeStream(stream, null , options);
             //
         } catch (Exception e) {
             this.myApplication.appendLog(this.getClass().getName() + " onMyResume() failed");
