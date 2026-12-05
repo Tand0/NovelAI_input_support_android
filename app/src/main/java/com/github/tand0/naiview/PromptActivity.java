@@ -19,13 +19,15 @@ import com.github.tand0.naiview.data.Data;
 import com.github.tand0.naiview.data.PromptType;
 import com.github.tand0.naiview.databinding.ActivityPromptBinding;
 
-/** prompt activity
+/** prompt activity.
+ * Edits the prompts / undesired contents in tabs, and builds them from the tree.
  * @author T.Ando
  */
 public class PromptActivity extends AppCompatActivity {
     /** binding */
     private ActivityPromptBinding binding;
 
+    /** pager of the prompt tabs */
     private ViewPager2 pager;
     /**
      * on create
@@ -70,11 +72,23 @@ public class PromptActivity extends AppCompatActivity {
             onResumePart(); // change button
         });
     }
+
+    /**
+     * create the option menu
+     * @param menu menu
+     * @return always true
+     */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_prompt, menu);
         return true;
     }
+
+    /**
+     * option menu selected: back, or open the image activity
+     * @param menuButton selected menu item
+     * @return true if handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem menuButton){
         int buttonId = menuButton.getItemId();
@@ -96,6 +110,11 @@ public class PromptActivity extends AppCompatActivity {
         super.onResume();
         onResumePart();
     }
+
+    /**
+     * Update the buttons for the "change part" mode, and open the tab to edit:
+     * the tab of the part being changed, or else the longest prompt.
+     */
     public void onResumePart() {
         MyApplication a = (MyApplication) this.getApplication();
         if (a == null) {

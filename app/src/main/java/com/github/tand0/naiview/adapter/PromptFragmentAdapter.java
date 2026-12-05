@@ -4,6 +4,7 @@ package com.github.tand0.naiview.adapter;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
+import androidx.fragment.app.FragmentManager;
 import androidx.viewpager2.adapter.FragmentStateAdapter;
 
 import com.github.tand0.naiview.PromptAbstractFragment;
@@ -15,19 +16,25 @@ import com.github.tand0.naiview.PromptCh02NgFragment;
 import com.github.tand0.naiview.PromptCh02OkFragment;
 import com.github.tand0.naiview.data.PromptType;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
- * prompt fragment adapter
+ * prompt fragment adapter. Provides one tab per {@link PromptType}.
+ * @author T.Ando
  */
 public class PromptFragmentAdapter extends FragmentStateAdapter {
 
-    private final PromptAbstractFragment[] promptAbstractFragment;
+    /** fragment manager of the activity (to find the live fragments) */
+    private final FragmentManager fragmentManager;
+
     /**
      * prompt fragment adapter constructor
-     * @param fragment fragment
+     * @param fragment activity which hosts the pager
      */
     public PromptFragmentAdapter(FragmentActivity fragment) {
         super(fragment);
-        promptAbstractFragment = new PromptAbstractFragment[getItemCount()];
+        fragmentManager = fragment.getSupportFragmentManager();
     }
 
     /**
@@ -46,9 +53,14 @@ public class PromptFragmentAdapter extends FragmentStateAdapter {
             case 5 -> new PromptCh02NgFragment();
             default -> new PromptBaseOkFragment();
         };
-        promptAbstractFragment[position] = target;
         return target;
     }
+
+    /**
+     * get the prompt type of a tab position
+     * @param position tab position
+     * @return prompt type
+     */
     public static PromptType getPositionToPromptType(int position) {
         return switch (position) {
             case 1 -> PromptType.P_CH01_OK;
@@ -70,21 +82,36 @@ public class PromptFragmentAdapter extends FragmentStateAdapter {
         return PromptType.values().length;
     }
 
-    public void actionSave() {
-        for (PromptAbstractFragment fragment: promptAbstractFragment) {
-            if (fragment == null) {
-                continue;
+    /**
+     * get the prompt fragments which are currently alive.
+     * Fragments restored by FragmentStateAdapter after recreation are not passed through
+     * createFragment(), so they are looked up from the FragmentManager.
+     * @return fragments
+     */
+    private List<PromptAbstractFragment> getPromptFragments() {
+        List<PromptAbstractFragment> list = new ArrayList<>();
+        for (Fragment fragment : fragmentManager.getFragments()) {
+            if (fragment instanceof PromptAbstractFragment promptFragment) {
+                list.add(promptFragment);
             }
-            //
+        }
+        return list;
+    }
+
+    /**
+     * save the text of all live tabs into the application
+     */
+    public void actionSave() {
+        for (PromptAbstractFragment fragment: getPromptFragments()) {
             fragment.onSave();
         }
     }
+
+    /**
+     * reload the text of all live tabs from the application
+     */
     public void actionLoad() {
-        for (PromptAbstractFragment fragment: promptAbstractFragment) {
-            if (fragment == null) {
-                continue;
-            }
-            //
+        for (PromptAbstractFragment fragment: getPromptFragments()) {
             fragment.onLoad();
         }
     }

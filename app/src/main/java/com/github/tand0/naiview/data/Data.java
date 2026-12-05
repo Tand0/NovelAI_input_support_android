@@ -12,26 +12,35 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
+/**
+ * Wrapper to access an item of the prompt tree.
+ * <p>
+ * An item is a JSONObject with "values" (text), "text" ({@link TextType}),
+ * "prompt" ({@link PromptType}), "ignore", "expand", "level" and "child" (JSONArray of items).
+ * The static contain* methods read a value without throwing JSONException.
+ * </p>
+ * @author T.Ando
+ */
 public class Data implements Iterable<JSONObject> {
-    /** dict name */
+    /** JSON key: text of the item */
     public static final String VALUES = "values";
 
-    /** dict name */
+    /** JSON key: children (JSONArray of items) */
     public static final String CHILD = "child";
 
-    /** dict name for tree activity */
+    /** JSON key: expand flag of a folder (for tree activity) */
     public static final String EXPAND = "expand";
 
-    /** dict name for tree activity  */
+    /** JSON key: depth in the tree (for tree activity) */
     public static final String LEVEL = "level";
 
-    /** dict name */
+    /** JSON key: ignore flag */
     public static final String I_TYPE = "ignore";
 
-    /** character prompt type */
+    /** JSON key: prompt type ({@link PromptType#toStringJson()}) */
     public static final String P_TYPE = "prompt";
 
-    /** dict name */
+    /** JSON key: text type ({@link TextType#toStringJson()}) */
     public static final String T_TYPE = "text";
 
     /**
@@ -163,10 +172,17 @@ public class Data implements Iterable<JSONObject> {
         }
         return next;
     }
+    /** wrapped object: JSONObject (an item), JSONArray (a list of items), or null */
     private final Object object;
+    /** cached prompt type */
     private PromptType pType = null;
+    /** cached text type */
     private TextType tType = null;
 
+    /**
+     * wrap a tree object. Old format data (without "ignore") is converted to the current format.
+     * @param object JSONObject, JSONArray, Data (its object is used), or null
+     */
     public Data(Object object) {
         if (object == null) {
             this.object = null;
@@ -189,10 +205,18 @@ public class Data implements Iterable<JSONObject> {
             }
         }
     }
+    /**
+     * get the ignore flag. Ignored items are not used to build the prompt.
+     * @return true if ignored
+     */
     public boolean getIgnore() {
         Boolean iTypeBoolean = containBoolean(object,Data.I_TYPE);
         return iTypeBoolean != null && iTypeBoolean;
     }
+    /**
+     * set the ignore flag (only for JSONObject)
+     * @param type true: ignored
+     */
     public void setIgnore(boolean type) {
         if ((object != null) && (object instanceof JSONObject)) {
             try {
@@ -202,9 +226,17 @@ public class Data implements Iterable<JSONObject> {
             }
         }
     }
+    /**
+     * get the wrapped object
+     * @return JSONObject, JSONArray, or null
+     */
     public Object getObject() {
         return this.object;
     }
+    /**
+     * get the prompt type (cached)
+     * @return prompt type
+     */
     @NonNull
     public PromptType getPromptType() {
         if (pType == null) {
@@ -233,6 +265,10 @@ public class Data implements Iterable<JSONObject> {
             (new Data(child)).changePromptType(pType);
         }
     }
+    /**
+     * set the prompt type, and store it in the JSON
+     * @param type prompt type
+     */
     public void setPromptType(PromptType type) {
         this.pType = type;
         //
@@ -244,6 +280,10 @@ public class Data implements Iterable<JSONObject> {
             }
         }
     }
+    /**
+     * get the text type (cached)
+     * @return text type, {@link TextType#OTHER} if not a JSONObject
+     */
     @NonNull
     public TextType getTextType() {
         if (tType == null) {
@@ -259,6 +299,10 @@ public class Data implements Iterable<JSONObject> {
         }
         return tType;
     }
+    /**
+     * set the text type, and store it in the JSON
+     * @param type text type
+     */
     public void setTextType(TextType type) {
         this.tType = type;
         //
@@ -271,6 +315,10 @@ public class Data implements Iterable<JSONObject> {
         }
     }
 
+    /**
+     * get the text of the item
+     * @return text, "" if not set
+     */
     @NonNull
     public String getValue() {
         if (object instanceof JSONObject) {
@@ -282,6 +330,10 @@ public class Data implements Iterable<JSONObject> {
         }
         return "";
     }
+    /**
+     * set the text of the item (only for JSONObject)
+     * @param target text, null is stored as ""
+     */
     public void setValue(String target) {
         if (object instanceof JSONObject) {
             try {
@@ -294,6 +346,10 @@ public class Data implements Iterable<JSONObject> {
             }
         }
     }
+    /**
+     * iterate the children (JSONObject only): the array elements for JSONArray, "child" for JSONObject
+     * @return iterator over a copy of the children
+     */
     @Override
     @NonNull
     public Iterator<JSONObject> iterator() {
@@ -317,6 +373,10 @@ public class Data implements Iterable<JSONObject> {
         }
         return targetArray.iterator();
     }
+    /**
+     * get the children: the array itself for JSONArray, "child" for JSONObject
+     * @return children, empty array if none
+     */
     @NonNull
     public JSONArray getChild() {
         JSONArray target;
@@ -333,6 +393,10 @@ public class Data implements Iterable<JSONObject> {
         }
         return target;
     }
+    /**
+     * set the children (only for JSONObject)
+     * @param child children
+     */
     public void setChild(JSONArray child) {
         if ((object != null) && (object instanceof JSONObject)) {
             try {
@@ -342,6 +406,10 @@ public class Data implements Iterable<JSONObject> {
             }
         }
     }
+    /**
+     * get the children which are not ignored
+     * @return children
+     */
     public List<Data> getSelectableList() {
         List<Data> list = new ArrayList<>();
         for (JSONObject child : this) {
@@ -352,10 +420,18 @@ public class Data implements Iterable<JSONObject> {
         }
         return list;
     }
+    /**
+     * get the expand flag of a folder
+     * @return true if expanded (default true)
+     */
     public boolean getExpand() {
         Boolean target = containBoolean(object,EXPAND);
         return target == null || target;
     }
+    /**
+     * set the expand flag of a folder
+     * @param target true: expanded
+     */
     public void setExpand(boolean target) {
         if (object instanceof JSONObject) {
             try {
@@ -365,10 +441,18 @@ public class Data implements Iterable<JSONObject> {
             }
         }
     }
+    /**
+     * get the level (depth in the tree, used by the tree activity)
+     * @return level, 0 if not set
+     */
     public int getLevel() {
         Integer target = containInt(object,LEVEL);
         return (target == null) ? 0 : target;
     }
+    /**
+     * set the level (depth in the tree, used by the tree activity)
+     * @param target level
+     */
     public void setLevel(int target) {
         if (object instanceof JSONObject) {
             try {

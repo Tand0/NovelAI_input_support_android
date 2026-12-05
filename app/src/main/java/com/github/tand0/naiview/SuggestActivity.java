@@ -13,15 +13,21 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.github.tand0.naiview.data.TextType;
 import com.github.tand0.naiview.databinding.ActivitySuggestBinding;
 
-/** tree activity
+/** suggest activity.
+ * Edits the text and the type of a tree item. The result is returned with
+ * {@link #SUG_VALUE}, {@link #SUG_T_TYPE} and {@link #SUG_IS_INSERT}.
  * @author T.Ando
  */
 public class SuggestActivity extends AppCompatActivity {
 
+    /** binding */
     private ActivitySuggestBinding binding;
 
+    /** intent extra (result): true to insert a new item, false to change the item */
     public static final String SUG_IS_INSERT = "SuggestActivity.is_insert";
+    /** intent extra (input and result): text of the item */
     public static final String SUG_VALUE = "SuggestActivity.VALUE";
+    /** intent extra (input and result): {@link TextType} name of the item */
     public static final String SUG_T_TYPE = "SuggestActivity.T_TYPE";
 
 
@@ -81,6 +87,12 @@ public class SuggestActivity extends AppCompatActivity {
         //
 
     }
+
+    /**
+     * option menu selected. The home (back) button closes this activity without result.
+     * @param menuButton selected menu item
+     * @return true if handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem menuButton){
         int buttonId = menuButton.getItemId();
@@ -90,6 +102,11 @@ public class SuggestActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(menuButton);
     }
+
+    /**
+     * return the edited text and type to the caller and close
+     * @param isInsert true: insert a new item, false: change the item
+     */
     public void wordEditBack(boolean isInsert) {
         Intent intent = getIntent();
         int position = binding.wordEditSpinner.getSelectedItemPosition();
@@ -112,9 +129,18 @@ public class SuggestActivity extends AppCompatActivity {
         super.onResume();
     }
 
+    /**
+     * set the text to edit
+     * @param text text
+     */
     public void update(String text) {
         binding.wordEditText.setText(text);
     }
+
+    /**
+     * get the edited text
+     * @return text
+     */
     public String getPrompt() {
         return binding.wordEditText.getText().toString();
     }

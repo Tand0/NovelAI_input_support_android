@@ -13,15 +13,19 @@ android {
         applicationId "com.github.tand0.naiview"
         minSdk 35
         targetSdk 37
-        versionCode 124
-        versionName "1.0.124"
+        versionCode 128
+        versionName "1.0.128"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
-            minifyEnabled false
+            // R8: shrink / obfuscate. The mapping file (mapping.txt) is embedded in the App Bundle
+            // automatically, so Google Play can deobfuscate crash / ANR stack traces.
+            // Keep this true; with false, Play Console shows "no deobfuscation file" warning.
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }

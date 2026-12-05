@@ -32,7 +32,8 @@ import java.nio.charset.Charset;
 import com.github.tand0.naiview.databinding.ActivityTreeBinding;
 import com.github.tand0.naiview.adapter.JSONListAdapter;
 
-/** tree activity
+/** tree activity.
+ * Edits the prompt tree, and saves / loads it (internal preferences or a JSON file).
  * @author T.Ando
  */
 public class TreeActivity extends AppCompatActivity {
@@ -44,7 +45,7 @@ public class TreeActivity extends AppCompatActivity {
     private final String TITLE = "data.json";
 
     /**
-     * intent call back method.
+     * intent call back method for loading the tree file.
      * Used by Storage Access Framework
      */
     ActivityResultLauncher<Intent> resultLauncherLoad = registerForActivityResult(
@@ -59,7 +60,7 @@ public class TreeActivity extends AppCompatActivity {
             });
 
     /**
-     * intent call back method.
+     * intent call back method for saving the tree file.
      * Used by Storage Access Framework
      */
     ActivityResultLauncher<Intent> resultLauncherSave = registerForActivityResult(
@@ -112,18 +113,30 @@ public class TreeActivity extends AppCompatActivity {
         super.onResume();
         onMyResume();
     }
+
+    /**
+     * create the option menu
+     * @param menu menu
+     * @return always true
+     */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_menu_tree, menu);
         return true;
     }
+
     /**
-     * repaint data
+     * repaint data. Rebuild the list from the tree.
      */
     public void onMyResume() {
         adapter.updateJSONArray();
     }
 
+    /**
+     * option menu selected: back, or open the prompt activity
+     * @param menuButton selected menu item
+     * @return true if handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem menuButton){
         int buttonId = menuButton.getItemId();
@@ -138,7 +151,7 @@ public class TreeActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(menuButton);
     }
 
-    /** data load */
+    /** open the file picker to load the tree from a JSON file */
     public void load() {
         String[] mimeTypes = {
                 "text/plain",
@@ -153,9 +166,9 @@ public class TreeActivity extends AppCompatActivity {
     }
 
     /**
-     * intent call back method.
+     * intent call back method. Read the JSON file and replace the tree.
      * Used by Storage Access Framework
-     * @param imageUri uri for image
+     * @param imageUri uri of the selected JSON file
      */
     private void loadForASFResult(Uri imageUri) {
         MyApplication a = (MyApplication) this.getApplication();
@@ -197,14 +210,14 @@ public class TreeActivity extends AppCompatActivity {
         a.appendLog(text.toString());
     }
 
-    /** save for callback */
+    /** save the tree to the internal preferences */
     public void saveInternal() {
         MyApplication a = (MyApplication) this.getApplication();
         a.saveInternal(this);
         Toast.makeText(this , R.string.action_save_internal, Toast.LENGTH_SHORT).show();
     }
 
-    /** save for callback */
+    /** open the file picker to save the tree as a JSON file */
     public void save() {
         Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE)
@@ -214,8 +227,9 @@ public class TreeActivity extends AppCompatActivity {
     }
 
     /**
-     * intent call back method.
+     * intent call back method. Write the tree as JSON to the selected file.
      * Used by Storage Access Framework
+     * @param uri uri of the file to write
      */
     public void saveForASFResult(Uri uri) {
         MyApplication a = (MyApplication) this.getApplication();

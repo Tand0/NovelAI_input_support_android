@@ -36,11 +36,22 @@ import java.util.concurrent.TimeUnit;
 import com.github.tand0.naiview.MyApplication;
 import com.github.tand0.naiview.R;
 
+/**
+ * Moving image viewer. Draws the image on a surface with effects:
+ * vibration (preset or learned moves), mesh deformation in boxes,
+ * concentrated lines, sparkles and a color filter.
+ * The mode is selected in {@link MISettingDialog}; drawing in MOVING mode runs on a background thread.
+ * @author T.Ando
+ */
 public class MISurfaceView extends SurfaceView {
+    /** settings and state (held by the application) */
     private final MIViewerData data;
+    /** application */
     private final MyApplication myApplication;
+    /** surface holder */
     private final SurfaceHolder holder;
 
+    /** setting dialog */
     private final MISettingDialog dialog = new MISettingDialog();
 
     /**
@@ -53,22 +64,40 @@ public class MISurfaceView extends SurfaceView {
      */
     private final GestureDetector gestureDetector;
 
+    /** image buffer decoded last (to detect a change) */
     private byte[] oldImageBuffer = null;
+    /** image (rotated to fit the screen) */
     private Bitmap bitmapBase = null;
+    /**
+     * getter for the image
+     * @return image, or null if not decoded
+     */
     public Bitmap getBitmapBase() {
         return this.bitmapBase;
     }
+    /** image deformed by the mesh, null if not used */
     private Bitmap bitmapMesh;
+    /**
+     * setter for the deformed image
+     * @param bitmapMesh deformed image, or null
+     */
     private void setBitmapMesh(Bitmap bitmapMesh) {
         this.bitmapMesh = bitmapMesh;
     }
+    /**
+     * getter for the deformed image
+     * @return deformed image, or null
+     */
     private Bitmap getBitmapMesh() {
         return this.bitmapMesh;
     }
 
+    /** drawing thread, null if stopped */
     private ScheduledExecutorService executor;
 
+    /** current mode */
     private STATE scheduleStateFlag;
+    /** mode of the viewer */
     public enum STATE {
         REPOSITION,
         MOVING,
@@ -78,22 +107,42 @@ public class MISurfaceView extends SurfaceView {
         SPARK
     }
 
+    /** current image matrix */
     private Matrix matrixNow = null;
 
 
+    /** mesh division of the shorter side */
     public static final int MESH_MAX = 20;
+    /** mesh points [x0, y0, x1, y1, ...] in bitmap coordinates, null if the mesh is disabled */
     public float[] meshArray;
+    /** mesh division x */
     public int meshXMax;
+    /** mesh division y */
     public int meshYMax;
 
+    /**
+     * constructor
+     * @param context activity (AppCompatActivity)
+     */
     public MISurfaceView(Context context) {
         this(context,null);
     }
 
+    /**
+     * constructor used by the layout inflater
+     * @param context activity (AppCompatActivity)
+     * @param attrs attributes
+     */
     public MISurfaceView(Context context, AttributeSet attrs) {
         this(context, attrs, 0);
     }
 
+    /**
+     * constructor
+     * @param context activity (AppCompatActivity)
+     * @param attrs attributes
+     * @param defStyle default style
+     */
     public MISurfaceView(Context context, AttributeSet attrs,
                          int defStyle) {
         super(context, attrs, defStyle);
@@ -122,16 +171,28 @@ public class MISurfaceView extends SurfaceView {
             }
         });
     }
+    /**
+     * close the viewer
+     */
     public void onMyDownSelect() {
         Toast.makeText(this.getContext(),R.string.mi_back_text,Toast.LENGTH_SHORT).show();
         ((Activity)this.getContext()).finish();
     }
 
+    /**
+     * perform click (for accessibility)
+     * @return always true
+     */
     @Override
     public boolean performClick() {
         super.performClick();
         return true;
     }
+    /**
+     * pass the touch event to the gesture detectors
+     * @param event touch event
+     * @return true if used
+     */
     @Override
     public boolean onTouchEvent(MotionEvent event) {
         boolean flagX = false;
@@ -146,6 +207,9 @@ public class MISurfaceView extends SurfaceView {
         }
         return flagA;
     }
+    /**
+     * surface callback: (re)start MOVING when the surface is ready, release resources when destroyed
+     */
     protected SurfaceHolder.Callback myCallback = new SurfaceHolder.Callback() {
 
         @Override
@@ -169,6 +233,9 @@ public class MISurfaceView extends SurfaceView {
         }
     };
 
+    /**
+     * listener for pinch: zoom (REPOSITION, recorded in VIBRATION), or change the line length (CONCENTRATED)
+     */
     public ScaleGestureDetector.SimpleOnScaleGestureListener mScaleGestureDetector = new ScaleGestureDetector.SimpleOnScaleGestureListener() {
         public boolean onScaleBegin(@NonNull ScaleGestureDetector detector) {
             if (scheduleStateFlag == STATE.MOVING) {
@@ -227,6 +294,9 @@ public class MISurfaceView extends SurfaceView {
             // Intentionally empty
         }
     };
+    /**
+     * gesture listener with an additional "up" event
+     */
     public interface OnGestureListener extends GestureDetector.OnGestureListener, GestureDetector.OnDoubleTapListener {
         boolean onUp(@NonNull MotionEvent e);
     }
@@ -379,12 +449,16 @@ public class MISurfaceView extends SurfaceView {
             return false; // for onUp()
         }
     };
+    /**
+     * start a mode
+     * @param nextStateId id of the button in the setting dialog (R.id.mi_*), 0 for MOVING
+     */
     public void changeStateStart(int nextStateId) {
         //
         scheduleStop();
         checkBitmap();
         //
-        if ((getHeight() == 0) || (getHeight() == 0) || (getBitmapBase() == null)) {
+        if ((getWidth() == 0) || (getHeight() == 0) || (getBitmapBase() == null)) {
             return;
         }
         boolean inSchedule = false;
@@ -435,6 +509,9 @@ public class MISurfaceView extends SurfaceView {
             draw();
         }
     }
+    /**
+     * reset the image position to the start of the vibration and rewind the replay
+     */
     public void clearVibratePlot() {
         matrixNow.setValues(data.baseMovingFloat);
         data.getPlot().setIndex(-1);
@@ -442,6 +519,11 @@ public class MISurfaceView extends SurfaceView {
         speedX = 0;
         speedY = 0;
     }
+    /**
+     * finish a mode when the finger is lifted:
+     * MOVING / REPOSITION shows the setting dialog, the other modes return to MOVING
+     * @param oldState current mode
+     */
     public void changeStateEnd(STATE oldState) {
         //
         switch (oldState) {
@@ -469,11 +551,15 @@ public class MISurfaceView extends SurfaceView {
                 break;
         }
     }
-    public void draw() {
+    /**
+     * draw one frame: image (deformed by the mesh), learned path, boxes, mesh,
+     * concentrated lines, sparkles and color filter
+     */
+    public synchronized void draw() {
         //
         checkBitmap();
         //
-        if ((getHeight() == 0) || (getHeight() == 0) ||  (getBitmapBase() == null)) {
+        if ((getWidth() == 0) || (getHeight() == 0) || (getBitmapBase() == null)) {
             return;
         }
         //
@@ -697,6 +783,10 @@ public class MISurfaceView extends SurfaceView {
             //
         }
     }
+    /**
+     * create the vibration of the selected type (fall, rise, left, right, shake, circle, ...).
+     * Type 0 keeps the learned vibration if exists.
+     */
     public void createDefaultPlot() {
         this.data.getPlot().setIndex(-1);
         if ((data.getVibrationType() == 0) && (!data.getPlot().getPlotList().isEmpty())) {
@@ -835,6 +925,9 @@ public class MISurfaceView extends SurfaceView {
             reversePlot();
         }
     }
+    /**
+     * append the reversed operations to the recorded vibration, so that the image returns to the start
+     */
     public void reversePlot() {
         int max = data.getPlot().getPlotList().size();
         if (0 < max) {
@@ -858,6 +951,9 @@ public class MISurfaceView extends SurfaceView {
             }
         }
     }
+    /**
+     * create the mesh (and the bitmap for the deformed image) when the mesh is enabled
+     */
     public void setInitialMesh() {
         if (data.getMeshFlag() || data.getMeshMovingFlag()) {
             //
@@ -884,9 +980,14 @@ public class MISurfaceView extends SurfaceView {
             setBitmapMesh(null);
         }
     }
+    /** accumulated move x of the vibration (used for the mesh deformation) */
     private float speedX = 0;
+    /** accumulated move y of the vibration (used for the mesh deformation) */
     private float speedY = 0;
-    public void scheduleDraw() {
+    /**
+     * called every 50 ms by the drawing thread. Replays the vibration and the sparkles, and repaints.
+     */
+    public synchronized void scheduleDraw() {
         //
         //
         boolean invalidate = false;
@@ -905,6 +1006,12 @@ public class MISurfaceView extends SurfaceView {
             draw();
         }
     }
+    /**
+     * replay the next recorded operation if its time has come
+     * @param plotIndex recorded sequence
+     * @param nowTime current time (milliseconds)
+     * @return true if repaint is needed
+     */
     private boolean changePlotIndex(PlotIndex plotIndex, long nowTime) {
         boolean invalidate = false;
         //
@@ -933,11 +1040,24 @@ public class MISurfaceView extends SurfaceView {
         //
         return invalidate;
     }
+    /**
+     * restart a recorded sequence from the first operation
+     * @param plotIndex recorded sequence
+     * @param nowTime current time (milliseconds)
+     */
     private void changePlotIndexFirst(PlotIndex plotIndex, long nowTime) {
         plotIndex.setIndex(0);
         plotIndex.setTimeMoveBase(nowTime);
     }
 
+    /**
+     * deform the mesh in a box by the current move speed.
+     * The deformation is largest at the center and fades toward the edge.
+     * @param isX start x (mesh index)
+     * @param isY start y (mesh index)
+     * @param ieX end x (mesh index)
+     * @param ieY end y (mesh index)
+     */
     public void updateMeshArrayForBox(int isX, int isY, int ieX, int ieY) {
         float addedX = speedX * data.getMeshMovingProgress() / 100.0f;
         float addedY = speedY * data.getMeshMovingProgress() / 100.0f;
@@ -963,6 +1083,10 @@ public class MISurfaceView extends SurfaceView {
             }
         }
     }
+    /**
+     * decode the image buffer of the application when it was changed.
+     * The bitmap is rotated to fit the screen orientation, and the image matrix is reset to fit the screen.
+     */
     public void checkBitmap() {
         byte[] newImageBuffer = this.myApplication.getImageBuffer();
         if ((oldImageBuffer != null) && (oldImageBuffer == newImageBuffer)) {
@@ -1030,13 +1154,24 @@ public class MISurfaceView extends SurfaceView {
             data.setConcentratedY(bitmapY/2.0f);
         }
     }
-    private void imageViewScale(float lastScaleFactor,float touchPointX,float touchPointY) {
+    /**
+     * zoom the image
+     * @param lastScaleFactor scale factor
+     * @param touchPointX focus x (display)
+     * @param touchPointY focus y (display)
+     */
+    private synchronized void imageViewScale(float lastScaleFactor,float touchPointX,float touchPointY) {
         if (getBitmapBase() == null) {
             return;
         }
         matrixNow.postScale(lastScaleFactor, lastScaleFactor, touchPointX, touchPointY);
     }
-    private void imageViewMove(float x, float y) {
+    /**
+     * move the image
+     * @param x distance x (display pixels, GestureDetector direction)
+     * @param y distance y (display pixels, GestureDetector direction)
+     */
+    private synchronized void imageViewMove(float x, float y) {
         if (getBitmapBase() == null) {
             return;
         }
@@ -1053,26 +1188,60 @@ public class MISurfaceView extends SurfaceView {
         //
     }
 
+    /**
+     * start the drawing thread: {@link #scheduleDraw()} every 50 ms
+     */
     public void scheduleStart() {
         if (executor == null) {
             executor = Executors.newSingleThreadScheduledExecutor();
             executor.scheduleWithFixedDelay(this::scheduleDraw, 50, 50, TimeUnit.MILLISECONDS);
         }
     }
+    /**
+     * stop the drawing thread.
+     * When called from the UI thread, waits (max 0.5 s) until a running {@link #scheduleDraw()} ends.
+     */
     public void scheduleStop() {
         ScheduledExecutorService e = executor;
         if (e != null) {
             executor = null;
             e.shutdown();
+            // When called from the UI thread (surfaceDestroyed, state change),
+            // wait for a running scheduleDraw() so that it does not use a bitmap / surface
+            // released right after this call.
+            // Do not wait when called from the drawing thread itself.
+            if (Looper.myLooper() == Looper.getMainLooper()) {
+                try {
+                    if (!e.awaitTermination(500, TimeUnit.MILLISECONDS)) {
+                        e.shutdownNow();
+                    }
+                } catch (InterruptedException ex) {
+                    Thread.currentThread().interrupt();
+                }
+            }
         }
     }
 
+    /**
+     * convert a bitmap coordinate to a display coordinate
+     * @param bitmapXY bitmap x or y
+     * @param matrixTransXY translation x or y of the image matrix
+     * @param scale scale of the image matrix
+     * @return display x or y
+     */
     public float getBitmapXYtoDisplayXY(
             float bitmapXY,
             float matrixTransXY,
             float scale) {
         return (bitmapXY * scale) + matrixTransXY;
     }
+    /**
+     * convert a display coordinate to a bitmap coordinate
+     * @param displayXY display x or y
+     * @param matrixTransXY translation x or y of the image matrix
+     * @param scale scale of the image matrix
+     * @return bitmap x or y
+     */
     public float getDisplayXYtoBitmapXY(
             float displayXY,
             float matrixTransXY,
@@ -1080,6 +1249,9 @@ public class MISurfaceView extends SurfaceView {
         return (displayXY - matrixTransXY) / scale;
     }
 
+    /**
+     * show the setting dialog (on the UI thread). Does nothing if it is already shown.
+     */
     public void onMyShowDialog() {
         final String TAG = "sample";
         Handler handler = new Handler(Looper.getMainLooper());

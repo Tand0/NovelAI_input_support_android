@@ -26,13 +26,18 @@ import java.util.Locale;
 
 import com.github.tand0.naiview.miviewer.MIViewerActivity;
 
-/** my image view
+/** my image view.
+ * Shows the image buffer of {@link MyApplication}, rotated to fit the screen orientation.
+ * Supports pinch zoom / move, and passes swipes / taps to {@link ImageJumper}.
  * @author T.Ando
  */
 public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView implements ImageJumperCallBack {
 
+    /** activity */
     private final Activity activity;
+    /** application */
     final MyApplication a;
+    /** image matrix before zooming (to restore it), null if not zoomed */
     private float[] matrixBaseValue = null;
 
     /** bitmap width */
@@ -47,20 +52,37 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
     /** detector for scale */
     private ScaleGestureDetector scaleGestureDetector;
 
+    /** swipe handler */
     private ImageJumper jumper;
 
+    /**
+     * constructor
+     * @param context activity
+     */
     public ImageMyView(@NonNull Context context) {
         this(context, null);
     }
+
+    /**
+     * constructor used by the layout inflater
+     * @param context activity
+     * @param attrs attributes
+     */
     public ImageMyView(@NonNull Context context, @Nullable AttributeSet attrs) {
         super(context, attrs);
         this.activity = (Activity)getContext();
         this.a = ((MyApplication)this.activity.getApplication());
     }
+
+    /**
+     * set the swipe handler
+     * @param jumper swipe handler
+     */
     public void setJump(ImageJumper jumper) {
         this.jumper = jumper;
     }
-    /** repaint data */
+
+    /** create the gesture detectors. Call from the activity's onCreate(). */
     public void onMyCreate() {
         scaleGestureDetector = new ScaleGestureDetector(activity, mScaleGestureDetector);
         gestureDetector = new GestureDetector(activity, mSimpleOnGestureListener);
@@ -83,14 +105,23 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         if (flagAll) performClick();
         return flagAll;
     }
+    /**
+     * perform click (for accessibility)
+     * @return result of super
+     */
     @Override
     public boolean performClick() {
         return super.performClick();
     }
-    /** repaint data */
+
+    /** repaint data. Decode the image buffer (the default image if empty) and show it. */
+    @Override
     public void onMyLoadBitmap() {
         if (a.getImageBuffer() == null) {
             a.updateImageBuffer(activity,null,null);
+        }
+        if (a.getImageBuffer() == null) {
+            return;
         }
         try (InputStream stream = new ByteArrayInputStream(a.getImageBuffer())){
             BitmapFactory.Options options = new BitmapFactory.Options();
@@ -100,9 +131,18 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
             }
             bitmapX = bitmap.getWidth();
             bitmapY = bitmap.getHeight();
+            // In the first onResume() the view is not laid out yet (size 0),
+            // so fall back to the screen size to decide the orientation.
+            int viewX = this.getWidth();
+            int viewY = this.getHeight();
+            if ((viewX == 0) || (viewY == 0)) {
+                android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+                viewX = dm.widthPixels;
+                viewY = dm.heightPixels;
+            }
             if ((bitmapX - bitmapY) != 0) {
                 if (((bitmapX - bitmapY) > 0)
-                        ^ ((this.getWidth() - this.getHeight()) > 0) ) {
+                        ^ ((viewX - viewY) > 0) ) {
                     float degrees;
                     if ((bitmapX - bitmapY) > 0) {
                         degrees = -90;
@@ -125,7 +165,9 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
             a.appendLog(e.getMessage());
         }
     }
-    public ScaleGestureDetector.OnScaleGestureListener mScaleGestureDetector = new ScaleGestureDetector.OnScaleGestureListener() {
+
+    /** listener for pinch zoom. Zooming switches to {@link ImageJumper.SWIPE_FLAG#EXPAND}. */
+    public ScaleGestureDetector.OnScaleGestureListener mScaleGestureDetector =new ScaleGestureDetector.OnScaleGestureListener() {
         private float touchPointX = 0;
         private float touchPointY = 0;
 
@@ -147,7 +189,7 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
             return true;
         }
     };
-    /** detector for click */
+    /** listener for taps and swipes. The direction of a swipe is fixed by its first move (horizontal or vertical). */
     public OnGestureListener mSimpleOnGestureListener = new OnGestureListener() {
         private float directionX = 0;
         private float directionY = 0;
@@ -230,6 +272,9 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
     };
 
 
+    /**
+     * repaint. The background is white while zoomed, black otherwise.
+     */
     private void invalidateImageView() {
         int color = Color.BLACK;
         if (jumper.swipeFlag == ImageJumper.SWIPE_FLAG.EXPAND) {
@@ -241,10 +286,20 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
 
 
 
+    /**
+     * remember the image matrix before zooming
+     * @param matrix current image matrix
+     */
     private void createMatrixBaseValue(Matrix matrix) {
         matrixBaseValue = new float[9];
         matrix.getValues(matrixBaseValue);
     }
+    /**
+     * zoom the image. The zoom is limited between 0.75 and 4 times of the base.
+     * @param lastScaleFactor scale factor of this step
+     * @param touchPointX focus x
+     * @param touchPointY focus y
+     */
     private void imageViewScale(float lastScaleFactor,float touchPointX,float touchPointY) {
         Matrix matrix = this.getImageMatrix();
         if (matrixBaseValue == null) {
@@ -261,6 +316,12 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         matrix.postScale(lastScaleFactor, lastScaleFactor, touchPointX, touchPointY);
         invalidateImageView();
     }
+    /**
+     * move the image
+     * @param x distance x (display pixels)
+     * @param y distance y (display pixels)
+     * @return true if moved
+     */
     private boolean imageViewMove(float x, float y) {
         if ((x == 0.0f) && (y == 0.0f)) {
             return false;
@@ -284,6 +345,10 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         return true;
     }
 
+    /**
+     * show the dialog: save (enabled when the image is not saved yet), back, and reload the list
+     */
+    @Override
     public void onMyShowDialog() {
         String title = (a.getDownloadFlag() ? "*" : "")
                 + this.getResources().getString(R.string.menu_move)
@@ -312,9 +377,22 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(a.getDownloadFlag());
     }
 
+    /**
+     * gesture listener with an additional "up" event
+     */
     public interface OnGestureListener extends GestureDetector.OnGestureListener, GestureDetector.OnDoubleTapListener {
+        /**
+         * called when the finger is lifted
+         * @param e touch event
+         * @return true if used
+         */
         boolean onUp(@NonNull MotionEvent e);
     }
+    /**
+     * restore the image matrix before zooming
+     * @return true if restored, false if not zoomed
+     */
+    @Override
     public boolean onClearImage() {
         if (matrixBaseValue == null) {
             return false;
@@ -328,6 +406,10 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         return true;
     }
 
+    /**
+     * open the moving image viewer ({@link MIViewerActivity})
+     */
+    @Override
     public void onMyDownSelect() {
         jumper.swipeFlag = ImageJumper.SWIPE_FLAG.NONE;
         String movingModeText = "Action: " + activity.getResources().getString(R.string.mi_moving_mode);

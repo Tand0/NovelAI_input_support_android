@@ -8,7 +8,6 @@ import android.os.Bundle;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.lifecycle.ViewModelProvider;
 
 import com.github.tand0.naiview.databinding.ActivityMainBinding;
 
@@ -18,7 +17,8 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 
-/** main activity
+/** main activity.
+ * Shows the log and the menu buttons, and receives images shared from other applications.
  * @author T.Ando
  */
 public class MainActivity extends AppCompatActivity {
@@ -27,7 +27,7 @@ public class MainActivity extends AppCompatActivity {
     private ActivityMainBinding binding;
 
 
-    /** view model */
+    /** log holder (owned by MyApplication) */
     private MainViewModel viewModel;
 
     /**
@@ -48,17 +48,14 @@ public class MainActivity extends AppCompatActivity {
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true);
         }
-        if (viewModel == null) {
-            viewModel = new ViewModelProvider(this).get(MainViewModel.class);
-            viewModel.getLogLiveData().observe(this, newScore -> {
-                // データが更新されたら、自動的にここが実行されてUIが更新されます
-                MainActivity.this.onMyResume();
-            });
-        }
-        //
-        // load to the top
+        // The log holder and the tree are owned by MyApplication (created in MyApplication.onCreate),
+        // so they survive this activity being recreated and are available from every activity.
         MyApplication a = (MyApplication) this.getApplication();
-        a.loadInternal(this, viewModel);
+        viewModel = a.getViewModel();
+        viewModel.getLogLiveData().observe(this, newScore -> {
+            // データが更新されたら、自動的にここが実行されてUIが更新されます
+            MainActivity.this.onMyResume();
+        });
         //
         // version information
         try {
@@ -90,6 +87,11 @@ public class MainActivity extends AppCompatActivity {
         }
 
     }
+
+    /**
+     * set {@link #myAction(View)} as the click listener of all buttons under the view
+     * @param view root view
+     */
     public void addButton(View view) {
         if (view instanceof Button) {
             view.setOnClickListener(this::myAction);
@@ -99,11 +101,23 @@ public class MainActivity extends AppCompatActivity {
             }
         }
     }
+
+    /**
+     * create the option menu
+     * @param menu menu
+     * @return always true
+     */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
         return true;
     }
+
+    /**
+     * option menu selected. See {@link MyApplication#action(android.content.Context, int)}.
+     * @param menuButton selected menu item
+     * @return true if handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem menuButton){
         int buttonId = menuButton.getItemId();
@@ -126,7 +140,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * event for other application
+     * event for other application. Load the shared image (ACTION_SEND).
      * @param intent intent
      */
     private void handleSendImage(Intent intent) {
@@ -134,6 +148,8 @@ public class MainActivity extends AppCompatActivity {
         String mime = intent.getType();
         if (imageUri != null) {
             MyApplication a = (MyApplication) this.getApplication();
+            // a shared image is not in the media list, so allow saving it from the image dialog
+            a.setDownloadFlag(true);
             a.load(this,imageUri,mime);
         }
     }
@@ -148,7 +164,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * repaint data
+     * repaint data. Show the log and scroll to the bottom.
      */
     public void onMyResume() {
         String test = viewModel.getLogLiveData().getValue();

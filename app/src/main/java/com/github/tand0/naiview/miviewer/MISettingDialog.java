@@ -17,13 +17,29 @@ import com.github.tand0.naiview.DoubleSeekBarView;
 import com.github.tand0.naiview.MyApplication;
 import com.github.tand0.naiview.R;
 
+/**
+ * Setting dialog of the moving image viewer. Selects the mode and edits {@link MIViewerData}.
+ * @author T.Ando
+ */
 public class MISettingDialog extends DialogFragment {
+    /** listener called when a mode is selected */
     private MISettingFinishListener listener;
+    /** view of the dialog */
     private View customDialogView;
+
+    /**
+     * set the listener called when a mode is selected
+     * @param listener listener
+     */
     public void setMISettingFinishListener(MISettingFinishListener listener) {
         this.listener = listener;
     }
 
+    /**
+     * create the dialog with the "moving" and "back" buttons
+     * @param savedInstanceState saved state, or null
+     * @return dialog
+     */
     @NonNull
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
@@ -42,6 +58,10 @@ public class MISettingDialog extends DialogFragment {
                 .setCancelable(false)
                 .create();
     }
+
+    /**
+     * set the listeners of the views. Changes are written to {@link MIViewerData} immediately.
+     */
     public void onCreateCustomDialogView() {
         //
         buttonSetting(R.id.mi_finish);
@@ -177,6 +197,10 @@ public class MISettingDialog extends DialogFragment {
         //
         buttonSetting(R.id.mi_reset);
     }
+
+    /**
+     * set the current values of {@link MIViewerData} to the views
+     */
     @Override
     public void onResume() {
         super.onResume();
@@ -290,6 +314,11 @@ public class MISettingDialog extends DialogFragment {
         sb.setValue(settingData.getSparklingRandom());
         sb.setEnabled(settingData.getSparklingFlag());
     }
+
+    /**
+     * make the button close the dialog with its id as the result
+     * @param id button id
+     */
     protected void buttonSetting(final int id) {
         customDialogView.findViewById(id).setOnClickListener(v -> {
             if (listener != null) listener.result(id);

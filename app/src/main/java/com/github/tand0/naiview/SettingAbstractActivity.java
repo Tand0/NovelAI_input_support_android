@@ -19,11 +19,41 @@ import androidx.preference.PreferenceManager;
 import com.google.android.material.appbar.MaterialToolbar;
 
 
+/**
+ * Base class of setting activities.
+ * Every {@link DoubleSeekBarView}, {@link EditText}, {@link SwitchCompat} and {@link Spinner}
+ * in the layout is loaded from the default shared preferences on resume and saved on pause.
+ * The preference key is the view's id name (e.g. "setting_exif" for R.id.setting_exif).
+ * @author T.Ando
+ */
 public abstract class SettingAbstractActivity extends AppCompatActivity {
+    /**
+     * get the layout of this activity
+     * @return layout resource id
+     */
     public abstract int getLayoutName();
+
+    /**
+     * get the toolbar in the layout
+     * @return view id of the MaterialToolbar
+     */
     public abstract int getMaterialToolbarName();
+
+    /**
+     * called at the end of onCreate()
+     * @param savedInstanceState saved state, or null
+     */
     public abstract void onMyCreate(Bundle savedInstanceState);
+
+    /**
+     * called at the end of onResume(), after the values are loaded
+     */
     public abstract void onMyResume();
+
+    /**
+     * set the layout and the toolbar, then call {@link #onMyCreate(Bundle)}
+     * @param savedInstanceState saved state, or null
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,6 +73,11 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
         onMyCreate(savedInstanceState);
     }
 
+    /**
+     * option menu selected. The home (back) button closes this activity.
+     * @param menuButton selected menu item
+     * @return true if handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem menuButton){
         int buttonId = menuButton.getItemId();
@@ -52,6 +87,10 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
         }
         return  super.onOptionsItemSelected(menuButton);
     }
+
+    /**
+     * load all setting views from the preferences, then call {@link #onMyResume()}
+     */
     @Override
     public void onResume() {
         super.onResume();
@@ -64,6 +103,14 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
         //
         onMyResume();
     }
+
+    /**
+     * load the view (and its children) from the preferences.
+     * The current value of the view is used as the default.
+     * @param a application (for log)
+     * @param preferences preferences
+     * @param view view
+     */
     public void load(MyApplication a, SharedPreferences preferences, View view) {
         if (view instanceof DoubleSeekBarView seekBarView) {
             String idString = getIdString(a, view);
@@ -138,6 +185,9 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * save all setting views to the preferences
+     */
     @Override
     public void onPause() {
         super.onPause();
@@ -149,6 +199,13 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
         save(a, editor, viewGroup);
         editor.apply();
     }
+
+    /**
+     * save the view (and its children) to the preferences
+     * @param a application (for log)
+     * @param editor preferences editor; the caller applies it
+     * @param view view
+     */
     public void save(MyApplication a,SharedPreferences.Editor editor, View view) {
         if (view instanceof DoubleSeekBarView sb) {
             String idString = getIdString(a, view);
@@ -195,6 +252,12 @@ public abstract class SettingAbstractActivity extends AppCompatActivity {
             }
         }
     }
+    /**
+     * get the preference key of the view: its id name without the package / type prefix
+     * @param a application (for log)
+     * @param view view
+     * @return key, or null if the view has no id name
+     */
     private String getIdString(MyApplication a, View view) {
         String idString = null;
         try {

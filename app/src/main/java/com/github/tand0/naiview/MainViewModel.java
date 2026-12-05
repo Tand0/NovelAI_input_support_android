@@ -7,7 +7,11 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-
+/**
+ * Holder of the log text shown in {@link MainActivity}.
+ * One instance is owned by {@link MyApplication}.
+ * @author T.Ando
+ */
 public class MainViewModel extends ViewModel {
     /**
      * log area
@@ -19,8 +23,10 @@ public class MainViewModel extends ViewModel {
      */
     public MainViewModel() {
     }
+
     /**
-     * ログを追加する。スレッド考慮しない
+     * ログを追加する。どのスレッドから呼んでもよい
+     * (UIスレッド以外から呼ばれた場合はUIスレッドで追加する)
      * @param message message
      */
     public void appendLog(String message) {
@@ -36,7 +42,8 @@ public class MainViewModel extends ViewModel {
     }
 
     /**
-     * UIスレッド内でログを追加する
+     * UIスレッド内でログを追加する。
+     * ログは末尾の20000文字だけを残す
      * @param message メッセージ
      */
     private void appendLogForInner(String message) {

@@ -17,32 +17,58 @@ import androidx.annotation.NonNull;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 import com.github.tand0.naiview.adapter.UriEtc;
 
+/**
+ * Handles swipes on the image view: move to the previous / next image of the media store,
+ * open the image list, open the moving image viewer, or show the dialog (tap).
+ * Also saves the current image with the Storage Access Framework.
+ * @author T.Ando
+ */
 public class ImageJumper {
+    /** activity */
     private final ComponentActivity activity;
+    /** image view */
     private final ImageJumperCallBack callback;
-    //
+    /** squared minimum distance (pixels^2) recognized as a swipe; shorter moves are taps */
     public final float SWIPE_DISTANCE = 45.0f * 45.0f;
+    /** launcher of {@link ImageListActivity} */
     private final ActivityResultLauncher<Intent> resultImageListLauncher;
+    /** launcher of the "create document" picker for saving the image */
     private final ActivityResultLauncher<Intent> resultLauncherSave;
+    /** launcher of the READ_MEDIA_IMAGES permission request */
     private final ActivityResultLauncher<String> readImagesPermissionLauncher;
 
     /** enum swipe flag */
     public enum SWIPE_FLAG {
+        /** nothing */
         NONE,
+        /** previous image (newer) */
         MOVE_BACK,
+        /** next image (older) */
         MOVE_FORWARD,
+        /** open the image list */
         IMAGE_LIST,
+        /** show the dialog */
         SHOW_DIALOG,
+        /** zoomed by pinch; swipes move the image */
         EXPAND,
+        /** open the moving image viewer */
         DOWN_SELECT
     }
 
     /** swipe flag */
     protected SWIPE_FLAG swipeFlag = SWIPE_FLAG.NONE;
+
+    /**
+     * constructor. Must be called before the activity is started (registers activity result launchers).
+     * @param activity activity
+     * @param callback image view
+     */
     public ImageJumper(@NonNull ComponentActivity activity, @NonNull ImageJumperCallBack callback) {
         this.activity = activity;
         this.callback = callback;
@@ -78,10 +104,20 @@ public class ImageJumper {
                 });
     }
 
+    /**
+     * square
+     * @param sqrt value
+     * @return value * value
+     */
     private float getDirectionSquared(float sqrt) {
         return sqrt * sqrt;
     }
 
+    /**
+     * decide the action from the total scroll distance of a gesture and execute it
+     * @param directionX total scroll distance x (GestureDetector distance: positive to the left)
+     * @param directionY total scroll distance y (GestureDetector distance: positive upward)
+     */
     public void jump(float directionX, float directionY) {
         final float dx = getDirectionSquared(directionX);
         final float dy = getDirectionSquared(directionY);
@@ -98,6 +134,11 @@ public class ImageJumper {
         }
         jump(state);
     }
+
+    /**
+     * execute the action
+     * @param state action
+     */
     public void jump(final SWIPE_FLAG state) {
         try {
             switch (state) {
@@ -121,6 +162,10 @@ public class ImageJumper {
             a.appendLog(e.getMessage());
         }
     }
+
+    /**
+     * request the READ_MEDIA_IMAGES permission if needed, then {@link #onMyNextFling()}
+     */
     private void onMyFling() {
         String readImagesPermission =
                 android.Manifest.permission.READ_MEDIA_IMAGES;
@@ -138,6 +183,10 @@ public class ImageJumper {
         }
     }
 
+    /**
+     * execute the action in {@link #swipeFlag}.
+     * The media store image list is built here when it is empty.
+     */
     private void onMyNextFling() {
         if (swipeFlag == SWIPE_FLAG.SHOW_DIALOG) {
             callback.onMyShowDialog();
@@ -166,16 +215,17 @@ public class ImageJumper {
                 int idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID);
                 int mimeColumn =
                         cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE);
+                // O(1) duplicate check (LinkedList.contains() in the loop was O(n^2))
+                Set<Uri> added = new HashSet<>();
                 while (cursor.moveToNext()) {
                     long id = cursor.getLong(idColumn);
                     String mime = cursor.getString(mimeColumn);
-                    if (!mime.contains("image")) {
+                    if ((mime == null) || !mime.contains("image")) {
                         continue;
                     }
                     Uri contentUri = ContentUris.withAppendedId(uri, id);
-                    UriEtc uriEtc = new UriEtc(contentUri, mime);
-                    if (!a.getUriEtcList().contains(uriEtc)) {
-                        a.getUriEtcList().add(uriEtc);
+                    if (added.add(contentUri)) {
+                        a.getUriEtcList().add(new UriEtc(contentUri, mime));
                     }
                 }
             } catch (IllegalArgumentException e) {
@@ -208,8 +258,8 @@ public class ImageJumper {
         }
     }
 
-    /** load for call back.
-     * Used by Storage Access Framework
+    /** load the image at {@link MyApplication#getImagePosition()} and show it.
+     * Position -1 shows the default image, a position below -1 closes the activity.
      */
     private void loadForASFResult() {
         final MyApplication a =((MyApplication)activity.getApplication());
@@ -224,7 +274,7 @@ public class ImageJumper {
             return;
         }
         int max = a.getUriEtcList().size() - 1;
-        if ((max <= 0) || (max < position)) {
+        if ((max < 0) || (max < position)) {
             return;
         }
         UriEtc uriEtc = a.getUriEtcList().get(position);
@@ -232,7 +282,8 @@ public class ImageJumper {
         application.load(activity,uriEtc.uri,uriEtc.mime);
         callback.onMyLoadBitmap();
     }
-    /** save for call back.
+    /** open the "create document" picker to save the current image.
+     * The file name is the current date and time.
      * Used by Storage Access Framework
      */
     protected void saveForASF() {
@@ -251,8 +302,10 @@ public class ImageJumper {
         resultLauncherSave.launch(intent);
     }
 
-    /** save for call back.
+    /** save for call back. Write the image and reset the image list
+     * so that the saved image appears at the top.
      * Used by Storage Access Framework
+     * @param uri uri of the file to write
      */
     private void saveForASFResult(Uri uri) {
         MyApplication a = (MyApplication) activity.getApplication();

@@ -160,6 +160,10 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
         return view;
     }
 
+    /**
+     * check the dark theme
+     * @return true if the night mode is active
+     */
     public boolean getDarkFlag() {
         return this.getContext().getResources().getConfiguration().isNightModeActive();
     }
@@ -285,10 +289,11 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
         this.suggestPosition = item;
     }
 
+    /** item being edited in {@link SuggestActivity} (the result is applied to / inserted after it) */
     public JSONObject suggestPosition = null;
     /**
-     * intent call back method.
-     * Used by Storage Access Framework
+     * call back of {@link SuggestActivity}: change the item, or insert a new item after it.
+     * The result is applied to {@link #suggestPosition}.
      */
     ActivityResultLauncher<Intent> resultLauncher = ((TreeActivity) this.getContext()).registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
@@ -323,8 +328,12 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
                         // this is folder
                         targetData.setExpand(true);
                     }
+                    // pastJSONObject() uses the cut buffer, so keep the user's cut item
+                    // and restore it afterwards instead of losing it.
+                    JSONObject savedCut = a.getCut();
                     a.setCut(target);
                     this.pastJSONObject(suggestPosition);
+                    a.setCut(savedCut);
                 } else { // change
                     if (suggestPosition == null) {
                         return;
@@ -348,6 +357,11 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
                 ((MyApplication)((AppCompatActivity) this.getContext()).getApplication());
         return application.getTop();
     }
+    /**
+     * expand / collapse a folder item
+     * @param position position of list view
+     * @param isChecked true to expand
+     */
     public void expand(int position,boolean isChecked) {
         AppCompatActivity appCompatActivity = (AppCompatActivity)this.getContext();
         ListView listView = appCompatActivity.findViewById(R.id.list_view);
@@ -569,7 +583,7 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
     }
 
     /**
-     * if top of tree is null then create default object
+     * create the root folder of each prompt type if it is missing in the top of the tree
      */
     public void createDefaultTree() {
         Data topData = new Data(this.getTop());
@@ -618,7 +632,7 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
     }
 
     /**
-     * if top of tree is null then create default object
+     * flatten the tree into the list view data. Children of collapsed folders are skipped, and the level is set to each item.
      * @param list list view data
      * @param level level of tree
      * @param target target object

@@ -37,16 +37,18 @@ import com.github.tand0.naiview.data.TextType;
 import com.github.tand0.naiview.miviewer.MIViewerData;
 
 
-/** application
+/** application.
+ * Holds the state shared by the activities: prompts, prompt tree, image buffer, image list and log.
+ * Also reads the prompts from image metadata and builds the prompts from the tree.
  * @author T.Ando
  */
 public class MyApplication  extends Application {
-    /** view model */
+    /** log holder, created in onCreate() */
     private MainViewModel viewModel;
 
-    /** mime type GIF */
-    public static final String IMAGE_PNG = "image/png";
     /** mime type PNG */
+    public static final String IMAGE_PNG = "image/png";
+    /** mime type GIF */
     public static final String IMAGE_GIF = "image/gif";
     /**
      * default prompt
@@ -58,7 +60,12 @@ public class MyApplication  extends Application {
      */
     public static final String DEFAULT_PROMPT_UC = "lowres, bad anatomy, bad hands, text, error, missing fingers, extra digit, fewer digits, cropped, worst quality, low quality, normal quality, jpeg artifacts, signature, watermark, username, blurry";
 
+    /** data of the moving image viewer */
     private final MIViewerData data = new MIViewerData();
+    /**
+     * get the data of the moving image viewer
+     * @return data
+     */
     public MIViewerData getMIViewerData() {
         return this.data;
     }
@@ -82,6 +89,18 @@ public class MyApplication  extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        // Create the log holder and load the saved tree here, so that they are
+        // available even when the process is restored into an activity other than MainActivity.
+        this.viewModel = new MainViewModel();
+        loadInternal(this);
+    }
+
+    /**
+     * getter for log holder
+     * @return log holder
+     */
+    public MainViewModel getViewModel() {
+        return this.viewModel;
     }
 
     /** append log
@@ -187,7 +206,7 @@ public class MyApplication  extends Application {
     }
 
     /**
-     * cut data area.
+     * cut data area (the tree item cut and not pasted yet).
      * Used by tree activity
      */
     private JSONObject cut;
@@ -212,8 +231,8 @@ public class MyApplication  extends Application {
 
 
     /**
-     * download Flag data area.
-     * Used by tree activity
+     * download flag: true while the shown image is not saved yet (e.g. shared from another app).
+     * Used by image activity
      */
     private boolean downloadFlag = false;
 
@@ -236,8 +255,8 @@ public class MyApplication  extends Application {
     }
 
     /**
-     * imagePosition data area.
-     * Used by tree activity
+     * position of the shown image in the image list, -1 for the default image.
+     * Used by image activity
      */
     private int imagePosition = -1;
 
@@ -250,7 +269,12 @@ public class MyApplication  extends Application {
         return this.imagePosition;
     }
 
+    /** image list of the media store (newest first) */
     private final LinkedList<UriEtc> uriEtcList = new LinkedList<>();
+    /**
+     * get the image list of the media store (newest first). Built by {@link ImageJumper}.
+     * @return image list
+     */
     public LinkedList<UriEtc> getUriEtcList() {
         return uriEtcList;
     }
@@ -262,37 +286,77 @@ public class MyApplication  extends Application {
     public void setImagePosition(int imagePosition) {
         this.imagePosition = imagePosition;
     }
+    /** default model name (same as the R.string.prompt_model label) */
+    public static final String DEFAULT_PROMPT_MODEL = "nai-diffusion-4-5-curated";
+    /**
+     * get the model name
+     * @param preferences preferences
+     * @return model name, {@link #DEFAULT_PROMPT_MODEL} if not set
+     */
     public String getPromptModel(SharedPreferences preferences) {
-        return preferences.getString("prompt_model", "nai-diffusion-3").trim();
+        return preferences.getString("prompt_model", DEFAULT_PROMPT_MODEL).trim();
     }
+    /**
+     * check whether the model is V4 or later ("nai-diffusion-4...")
+     * @param preferences preferences
+     * @return true for V4 / V4.5
+     */
     public boolean isPromptModelV4(SharedPreferences preferences) {
         String target = getPromptModel(preferences);
         return target.toLowerCase().trim().contains("nai-diffusion-4");
     }
+    /**
+     * convert words for V4 models: "_" to space (emoticons such as "^_^" are kept).
+     * Does nothing for other models.
+     * @param values words, may be null
+     * @return converted words
+     */
     public String changeValuesForV4(String values) {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         values = (values == null) ? "" : values;
         if (isPromptModelV4(preferences)) {
             values = values.replace("_"," ");
-            values = values.replace("([\\^@])\\\\s+([\\^@])","$1_$2");
+            // restore emoticons such as "^_^" which were broken by the replacement above
+            values = values.replaceAll("([\\^@])\\s+([\\^@])","$1_$2");
         }
         return values;
     }
+    /**
+     * setting: update the prompts from the image metadata
+     * @param preferences preferences
+     * @return true if enabled (default true)
+     */
     public boolean getSettingExif(SharedPreferences preferences) {
         return preferences.getBoolean("setting_exif", true);
     }
+    /**
+     * setting: update the generation settings (steps, scale, sampler, ...) from the image
+     * @param preferences preferences
+     * @return true if enabled (default true)
+     */
     public boolean getUpdateNAISetting(SharedPreferences preferences) {
         return preferences.getBoolean("setting_update", true);
     }
+    /**
+     * setting: update the seed from the image
+     * @param preferences preferences
+     * @return true if enabled (default true)
+     */
     public boolean getUpdateNAISeed(SharedPreferences preferences) {
         return preferences.getBoolean("setting_update_seed", true);
     }
+    /** preference keys of the character positions: ch1 x, ch1 y, ch2 x, ch2 y */
     public static final String[] LOCATIONS = {
             "prompt_int_location_ch1_x",
             "prompt_int_location_ch1_y",
             "prompt_int_location_ch2_x",
             "prompt_int_location_ch2_y"
     };
+    /**
+     * save the character positions
+     * @param preferences preferences
+     * @param values [x1, y1, x2, y2] in 0..10
+     */
     public void setLocations(SharedPreferences preferences, int[] values) {
         final SharedPreferences.Editor editor = preferences.edit();
         for (int i = 0 ; i < LOCATIONS.length; i++) {
@@ -352,8 +416,11 @@ public class MyApplication  extends Application {
 
 
 
+    /** prefix of NovelAI metadata (lower case). The rest is JSON. */
     public static final String COMMENT = "comment:";
+    /** prefix of A1111 metadata (lower case) */
     public static final String PARAM = "parameters:";
+    /** prefix of the negative prompt in A1111 metadata (lower case) */
     public static final String NEGATIVE_PARAM = "negative prompt:";
 
     /**
@@ -367,7 +434,10 @@ public class MyApplication  extends Application {
             mime = MyApplication.IMAGE_PNG;
         }
         //
-        updateImageBuffer(context,imageUri,mime);
+        if (!updateImageBuffer(context,imageUri,mime)) {
+            // keep the previous image, but do not re-parse its metadata as if it were the new one
+            return;
+        }
         if ((imageBuffer == null) || (imageBuffer.length == 0)) {
             return;
         }
@@ -378,6 +448,13 @@ public class MyApplication  extends Application {
             context.startActivity(intent);
         }
     }
+    /**
+     * read the image metadata and update the prompts and settings.
+     * NovelAI ("Comment" JSON, V3 and V4) and A1111 ("parameters") formats are supported.
+     * @param context activity
+     * @param imageUri image uri, null for the default image
+     * @param mime mime type
+     */
     protected void updateSetting(Context context,Uri imageUri,String mime) {
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         final boolean settingExif = getSettingExif(preferences);
@@ -472,20 +549,23 @@ public class MyApplication  extends Application {
                     }
                 } else if (! commentFlag) {
                     if (settingExif) {
-                        if (x.toString().toLowerCase().startsWith(PARAM)) {
-                            String prompt = x.toString();
-                            int index = prompt.indexOf(PARAM);
-                            if (0 <= index) {
-                                prompt = prompt.substring(0, index);
+                        final String raw = x.toString();
+                        final String lower = raw.toLowerCase();
+                        if (lower.startsWith(PARAM)) {
+                            // A1111 format:
+                            // parameters: <prompt>\nNegative prompt: <uc>\nSteps: ...
+                            String[] prompts = separateA1111Parameters(raw.substring(PARAM.length()));
+                            this.setPromptValue(PromptType.P_BASE_OK, prompts[0]);
+                            if (prompts[1] != null) {
+                                this.setPromptValue(PromptType.P_BASE_NG, prompts[1]);
                             }
-                            this.setPromptValue(PromptType.P_BASE_OK, prompt);
-                        } else if (x.toString().toLowerCase().startsWith(NEGATIVE_PARAM)) {
-                            String uc = x.toString();
-                            int index = uc.indexOf(PARAM);
+                        } else if (lower.startsWith(NEGATIVE_PARAM)) {
+                            String uc = raw.substring(NEGATIVE_PARAM.length());
+                            int index = indexOfSettingLine(uc);
                             if (0 <= index) {
                                 uc = uc.substring(0, index);
                             }
-                            this.setPromptValue(PromptType.P_BASE_OK, uc);
+                            this.setPromptValue(PromptType.P_BASE_NG, uc.trim());
                         }
                     }
                 }
@@ -497,6 +577,46 @@ public class MyApplication  extends Application {
         }
         viewModel.appendLog(text.toString());
     }
+    /**
+     * separate A1111 "parameters" text
+     * @param body text after "parameters:"
+     * @return [0] prompt, [1] negative prompt (null if not found)
+     */
+    protected String[] separateA1111Parameters(String body) {
+        String prompt = body;
+        String uc = null;
+        int negIndex = body.toLowerCase().indexOf(NEGATIVE_PARAM);
+        if (0 <= negIndex) {
+            prompt = body.substring(0, negIndex);
+            uc = body.substring(negIndex + NEGATIVE_PARAM.length());
+            int settingIndex = indexOfSettingLine(uc);
+            if (0 <= settingIndex) {
+                uc = uc.substring(0, settingIndex);
+            }
+            uc = uc.trim();
+        } else {
+            int settingIndex = indexOfSettingLine(prompt);
+            if (0 <= settingIndex) {
+                prompt = prompt.substring(0, settingIndex);
+            }
+        }
+        return new String[] {prompt.trim(), uc};
+    }
+
+    /**
+     * find the generation setting line ("Steps: ...") of A1111 format
+     * @param text text
+     * @return index, or -1
+     */
+    protected int indexOfSettingLine(String text) {
+        return text.toLowerCase().indexOf("\nsteps:");
+    }
+
+    /**
+     * split a V3 prompt into base / character 1 / character 2, using the words in the tree
+     * @param ok true: prompt, false: undesired content
+     * @param string prompt, or null to do nothing
+     */
     protected void separateV3Prompt(boolean ok, String string) {
         if (string == null) {
             return;
@@ -518,6 +638,12 @@ public class MyApplication  extends Application {
         string = separateV3PromptOne(string, character2);
         setPromptValue(base,string);
     }
+    /**
+     * move the words of the tree items of a character from the string to the character prompt
+     * @param string prompt
+     * @param character character prompt type
+     * @return the prompt without the moved words
+     */
     protected String separateV3PromptOne(String string, PromptType character) {
         Data array = new Data(getTop());
         StringBuilder buffer = null;
@@ -527,7 +653,7 @@ public class MyApplication  extends Application {
             if (character.equals(targetPrompt)) {
                 String[] result = deleteTextFromItem(string,obj);
                 string = result[0];
-                if (! result[0].isEmpty()) {
+                if (! result[1].isEmpty()) {
                     if (buffer == null) {
                         buffer = new StringBuilder();
                     } else {
@@ -543,6 +669,11 @@ public class MyApplication  extends Application {
         setPromptValue(character, buffer.toString());
         return string;
     }
+    /**
+     * set the V4 captions to the base / character 1 / character 2 prompts
+     * @param ok true: prompt, false: undesired content
+     * @param strings [base, character 1, character 2], or null to do nothing
+     */
     protected void separateV4Prompt(boolean ok, String[] strings) {
         if (strings == null) {
             return;
@@ -566,6 +697,11 @@ public class MyApplication  extends Application {
             this.setPromptValue(pTypeList[i],stringV4);
         }
     }
+    /**
+     * get the base caption and the captions of character 1 and 2 from the V4 prompt
+     * @param v4Prompt "v4_prompt" or "v4_negative_prompt" object
+     * @return [base, character 1, character 2], "" if not found
+     */
     protected String[] getCharCaption(JSONObject v4Prompt) {
         String[] strings = new String[3];
         JSONObject caption = Data.containJSONObject(v4Prompt, "caption");
@@ -577,6 +713,12 @@ public class MyApplication  extends Application {
         strings[2] = getCharCaptions(charCaptionsList,1);
         return strings;
     }
+    /**
+     * get "char_caption" of a character
+     * @param charCaptionsList "char_captions" array, may be null
+     * @param index character index
+     * @return caption, "" if not found
+     */
     protected String getCharCaptions(JSONArray charCaptionsList, int index) {
         if (charCaptionsList == null) {
             return "";
@@ -596,6 +738,11 @@ public class MyApplication  extends Application {
         }
         return target;
     }
+    /**
+     * get the centers of character 1 and 2 from the V4 prompt
+     * @param v4Prompt "v4_prompt" object
+     * @return [x1, y1, x2, y2] in 0..10 (default 5)
+     */
     protected int[] getLocation(JSONObject v4Prompt) {
         int[] target = {5, 5, 5, 5};
         JSONObject caption = Data.containJSONObject(v4Prompt, "caption");
@@ -607,6 +754,12 @@ public class MyApplication  extends Application {
         getLocationCenters(charCaptionsList,1, target);
         return target;
     }
+    /**
+     * get the center of a character (first "centers" entry) as 0..10 values
+     * @param charCaptionsList "char_captions" array, may be null
+     * @param index character index (0 or 1)
+     * @param target output: [x1, y1, x2, y2]; unchanged if not found
+     */
     protected void getLocationCenters(JSONArray charCaptionsList, int index, int[] target) {
         if (charCaptionsList == null) {
             return;
@@ -620,10 +773,14 @@ public class MyApplication  extends Application {
                     return;
                 }
                 JSONObject xy = centersList.getJSONObject(0);
-                double x = Data.containDouble(xy,"x");
-                double y = Data.containDouble(xy,"y");
-                target[index * 2] = (int)(x*10);
-                target[index * 2 + 1] = (int)(y*10);
+                Double x = Data.containDouble(xy,"x");
+                Double y = Data.containDouble(xy,"y");
+                if (x != null) {
+                    target[index * 2] = (int)(x * 10);
+                }
+                if (y != null) {
+                    target[index * 2 + 1] = (int)(y * 10);
+                }
             }
         } catch (JSONException e) {
             // NONE
@@ -634,12 +791,14 @@ public class MyApplication  extends Application {
      * @param context activity
      * @param imageUri image uri, if null then use resources
      * @param mime mime type
+     * @return true if the image buffer was updated
      */
-    public void updateImageBuffer(Context context,Uri imageUri,String mime) {
+    public boolean updateImageBuffer(Context context,Uri imageUri,String mime) {
         if (mime == null) {
             mime = MyApplication.IMAGE_PNG;
         }
         //
+        boolean result = false;
         InputStream is = null;
         try {
             if (imageUri != null) {
@@ -662,6 +821,7 @@ public class MyApplication  extends Application {
                     }
                     this.setImageBuffer(stream.toByteArray());
                     this.setImageMimeType(mime);
+                    result = true;
                 }
             }
         } catch (IOException e) {
@@ -678,8 +838,13 @@ public class MyApplication  extends Application {
                 }
             }
         }
+        return result;
     }
 
+    /**
+     * write the image buffer to a file
+     * @param uri uri of the file to write
+     */
     public void savingImageBuffer(Uri uri) {
         String text = "Save\n";
         try (OutputStream os = getContentResolver().openOutputStream(uri)) {
@@ -710,23 +875,22 @@ public class MyApplication  extends Application {
 
     /**
      * load to the top
-     * @param context activity
-     * @param viewModel view model
+     * @param context context
      */
-    public void loadInternal(Context context, MainViewModel viewModel) {
+    public void loadInternal(Context context) {
         try {
-            this.viewModel = viewModel;
             SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
             String topString = preferences.getString(KEY_PROMPT,"");
             JSONArray top = new JSONArray(topString);
             this.setTop(top);
-            preferences.edit().apply();
         } catch (JSONException e) {
             viewModel.appendLog("Internal save data not fond");
         }
     }
 
+    /** pattern of the weight syntax "1.05::" (group 1 is the weight) */
     public static final String ENHANCE_POSS_PATTERN = "(\\d+(\\.\\d+)?)\\s*::";
+    /** weights for stronger enhance (index 1, 2, ...), same as one more "{ }" each */
     public static final double[] ENHANCE_POSS_PLUS = {
             1.05,
             1.10,
@@ -749,6 +913,7 @@ public class MyApplication  extends Application {
             2.53,
             2.65
     };
+    /** weights for weaker enhance (index -1, -2, ...), same as one more "[ ]" each */
     public static final double[] ENHANCE_POSS_MINUS = {
             0.95,
             0.91,
@@ -844,6 +1009,11 @@ public class MyApplication  extends Application {
         return body.toString();
     }
 
+    /**
+     * get the weight of an enhance index
+     * @param index enhance index (positive: stronger, negative: weaker)
+     * @return weight (0.0 for index 0)
+     */
     private static double getEnhanceIndex(int index) {
         double result;
         if (index == 0) {
@@ -874,7 +1044,7 @@ public class MyApplication  extends Application {
         if (object == null) {
             return;
         }
-        try {
+        {
             if (object instanceof JSONArray) {
                 Data arrayData = new Data(object);
                 arrayData.forEach(target -> dictToList(promptType, target, list));
@@ -931,23 +1101,36 @@ public class MyApplication  extends Application {
                             }
                         }
                         if (flag) {
-                            dictToList(promptType, weightArray.get(max - 1), list);
+                            dictToList(promptType, weightList.get(max - 1).getObject(), list);
                         }
                     }
                     break;
             }
-        } catch (JSONException e) {
-            // NONE
         }
     }
+    /**
+     * set the tree item selected by "change part"
+     * @param changePartItem tree item, or null to clear
+     */
     public void setChangePartItem(JSONObject changePartItem) {
         this.changePartItem = changePartItem;
     }
+    /**
+     * get the tree item selected by "change part"
+     * @return tree item, or null
+     */
     public JSONObject getChangePartItem() {
         return this.changePartItem;
     }
+    /** tree item selected by "change part", or null */
     protected JSONObject changePartItem = null;
 
+    /**
+     * build the prompts from the tree.
+     * If a part is selected ({@link #getChangePartItem()}), only the words of that part are replaced
+     * (and removed from the base prompt when the part is for a character);
+     * otherwise all prompts are rebuilt from the whole tree.
+     */
     public void fromTreeToPrompt() {
         final JSONObject target = getChangePartItem();
         if (target != null) {
@@ -994,6 +1177,12 @@ public class MyApplication  extends Application {
         }
         return ans;
     }
+    /**
+     * build the prompt of a prompt type from the tree and set it
+     * @param prompt prompt type
+     * @param item tree (top) or a part of it
+     * @param all true: replace the prompt; false: replace only the words of the item in the current prompt
+     */
     public void fromTreeToPromptForPrompt(PromptType prompt, Object item,boolean all) {
         String answer = fromTree(prompt, item);
         if (!all) {
@@ -1044,6 +1233,11 @@ public class MyApplication  extends Application {
         resultNoHit = (resultNoHit == null) ? new StringBuilder() : resultNoHit;
         return new String[] {resultNoHit.toString(), resultHit.toString()};
     }
+    /**
+     * collect the normalized words of all WORD items under the object
+     * @param object JSONObject or JSONArray
+     * @param list output (without duplicates)
+     */
     protected void getBaseKeyListFromPrompt(Object object, List<String> list) {
         switch (object) {
             case JSONArray ignored -> {
@@ -1068,6 +1262,10 @@ public class MyApplication  extends Application {
         }
     }
 
+    /**
+     * patterns removed by {@link #changeBaseKey(String)}:
+     * tag prefixes, plural / -ing endings, numbers / "::" and common adjectives (colors, sizes, ...)
+     */
     private final static String[] REMOVE_LIST = {
             "^(artist|copyright|character|rating):\\s*",
             "(s|ing)$",
@@ -1081,6 +1279,12 @@ public class MyApplication  extends Application {
                     + "pleated|covering|spread" + "|"
                     + "open|close|small|big|huge" + ")\\s+",
     };
+    /**
+     * normalize a word for comparison: lower case, "-_{}[]" to space,
+     * and remove the patterns of {@link #REMOVE_LIST}
+     * @param key word
+     * @return normalized word
+     */
     private String changeBaseKey(String key) {
         key = key.toLowerCase()
                 .replaceAll("[-_{}\\[\\]]"," ")
@@ -1091,6 +1295,12 @@ public class MyApplication  extends Application {
         }
         return key;
     }
+    /**
+     * append a JSONObject as indented text (for log). Image data is replaced with "*image*".
+     * @param buf output
+     * @param index indent
+     * @param m JSON object
+     */
     protected void appendJSONObject(StringBuilder buf,int index, JSONObject m) {
         try {
             for (Iterator<String> it = m.keys(); it.hasNext(); ) {
@@ -1131,6 +1341,12 @@ public class MyApplication  extends Application {
             buf.append("\n");
         }
     }
+    /**
+     * append a JSONArray as indented text (for log)
+     * @param buf output
+     * @param index indent
+     * @param m JSON array
+     */
     protected void appendJSONObject(StringBuilder buf,int index, JSONArray m) {
         try {
             for (int i = 0; i < m.length() ; i++) {
@@ -1162,6 +1378,11 @@ public class MyApplication  extends Application {
             buf.append("\n");
         }
     }
+    /**
+     * append spaces
+     * @param buf output
+     * @param index number of spaces
+     */
     protected void appendIndexToSpace(StringBuilder buf,int index) {
         for (int j = 0 ; j < index ; j++) {
             buf.append(" ");

@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.github.tand0.naiview.databinding.ActivityMainSettingBinding;
 
-/** main activity
+/** main setting activity. A menu of buttons which open other screens.
  * @author T.Ando
  */
 public class MainSettingActivity extends AppCompatActivity {
@@ -41,6 +41,11 @@ public class MainSettingActivity extends AppCompatActivity {
         addButton(viewGroup);
         //
     }
+
+    /**
+     * set {@link #myAction(View)} as the click listener of all buttons under the view
+     * @param view root view
+     */
     public void addButton(View view) {
         if (view instanceof Button) {
             view.setOnClickListener(this::myAction);
@@ -50,11 +55,23 @@ public class MainSettingActivity extends AppCompatActivity {
             }
         }
     }
+
+    /**
+     * create the option menu
+     * @param menu menu
+     * @return always true
+     */
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_main, menu);
         return true;
     }
+
+    /**
+     * option menu selected. See {@link MyApplication#action(android.content.Context, int)}.
+     * @param menuButton selected menu item
+     * @return true if handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem menuButton){
         int buttonId = menuButton.getItemId();

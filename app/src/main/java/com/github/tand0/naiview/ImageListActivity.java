@@ -16,12 +16,30 @@ import com.github.tand0.naiview.adapter.ImagesListAdapter;
 import com.github.tand0.naiview.adapter.UriEtc;
 import com.github.tand0.naiview.databinding.ActivityImageListBinding;
 
-/** tree activity
+/** image list activity.
+ * Shows the images of the media store. The selected position is set to
+ * {@link MyApplication#setImagePosition(int)} and returned with RESULT_OK.
  * @author T.Ando
  */
 public class ImageListActivity extends AppCompatActivity {
 
+    /** binding */
     private ActivityImageListBinding binding;
+
+    /** list adapter */
+    private ImagesListAdapter<UriEtc> adapter;
+
+    /**
+     * on destroy. Stop the background threads of the adapter.
+     */
+    @Override
+    protected void onDestroy() {
+        if (adapter != null) {
+            adapter.shutdown();
+        }
+        super.onDestroy();
+    }
+
     /** on create
      * @param savedInstanceState If the activity is being re-initialized after
      *     previously being shut down then this Bundle contains the data it most
@@ -40,7 +58,7 @@ public class ImageListActivity extends AppCompatActivity {
             actionBar.setDisplayHomeAsUpEnabled(true);
         }
         //
-        ImagesListAdapter<UriEtc> adapter = new ImagesListAdapter<>(this, android.R.layout.simple_list_item_1);
+        adapter = new ImagesListAdapter<>(this, android.R.layout.simple_list_item_1);
         //
         final MyApplication a =
                 ((MyApplication)this.getApplication());
@@ -98,6 +116,12 @@ public class ImageListActivity extends AppCompatActivity {
         }
         //
     }
+
+    /**
+     * option menu selected. The home (back) button closes this activity.
+     * @param menuButton selected menu item
+     * @return true if handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem menuButton){
         int buttonId = menuButton.getItemId();
@@ -107,6 +131,12 @@ public class ImageListActivity extends AppCompatActivity {
         }
         return super.onOptionsItemSelected(menuButton);
     }
+
+    /**
+     * show the position as "progress/max"
+     * @param progress current position (0 origin)
+     * @param max last position
+     */
     public void setText(int progress,int max) {
         String str = String.format(Locale.US, "%d/%d",progress,max);
         binding.imagesListText.setText(str);

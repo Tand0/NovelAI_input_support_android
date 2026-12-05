@@ -7,14 +7,16 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.github.tand0.naiview.databinding.ActivityImageBinding;
 
-/** image activity
+/** image activity.
+ * Shows the current image buffer of {@link MyApplication} with {@link ImageMyView}.
+ * Swipes move to other images (see {@link ImageJumper}).
  * @author T.Ando
  */
 public class ImageActivity extends AppCompatActivity {
 
 
     /** binding */
-    private com.github.tand0.naiview.databinding.ActivityImageBinding binding;
+    private ActivityImageBinding binding;
 
     /**
      * create views
@@ -33,16 +35,21 @@ public class ImageActivity extends AppCompatActivity {
         binding.imageView.setJump(new ImageJumper(this,binding.imageView));
     }
 
-    /** on resume */
+    /** on resume. Reload the image. */
     @Override
     public void onResume() {
         super.onResume();
         onMyLoadBitmap();
     }
 
+    /**
+     * reload the image from the image buffer
+     */
     public void onMyLoadBitmap() {
         binding.imageView.onMyLoadBitmap();
     }
+
+    /** on pause */
     @Override
     public void onPause() {
         super.onPause();
