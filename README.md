@@ -5,16 +5,12 @@
 ![Language](https://img.shields.io/badge/language-Java%2021-orange?logo=openjdk)
 ![Gradle](https://img.shields.io/badge/Gradle-9.9.3-02303A?logo=gradle)
 ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
-![Status](https://img.shields.io/badge/status-discontinued-lightgrey)
+[![Google Play](https://img.shields.io/badge/Google%20Play-available-414141?logo=googleplay)](https://play.google.com/store/apps/details?id=com.github.tand0.naiview)
 
 An Android companion app for [NovelAI](https://novelai.net/) image generation. Build and manage
 prompts as a tree, then browse generated images and read the prompts embedded in them.
 
-> [!WARNING]
-> **This project is discontinued.**
-> The app was once published on Google Play. It was removed after the Play Console flagged it
-> for explicit content, and active development has stopped. The source code is still
-> available under the Apache License 2.0.
+Get it on Google Play: <https://play.google.com/store/apps/details?id=com.github.tand0.naiview>
 
 ## Features
 
