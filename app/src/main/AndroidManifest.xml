@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
     android:hardwareAccelerated="true">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Android 14+: the user may allow only some photos (selected photos access) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <!-- explorer mode: music -->
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- explorer mode: play music in the background until the app ends -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <queries>
         <intent>
@@ -33,25 +37,24 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_solo_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Material3.DayNight.NoActionBar"
-        tools:targetApi="tiramisu">
+        android:theme="@style/Theme.Material3.DayNight.NoActionBar">
         <activity
-            android:name=".MainSettingActivity"
+            android:name=".license.OssLicenseActivity"
             android:exported="false"
-            android:label="@string/action_main_settings"
+            android:label="@string/action_oss_licenses"
             android:theme="@style/Theme.NAIView" />
         <activity
-            android:name=".Setting2Activity"
+            android:name=".SettingActivity"
             android:exported="false"
             android:label="@string/title_activity_setting"
             android:theme="@style/Theme.NAIView" />
         <activity
-            android:name=".ImageActivity"
+            android:name=".image.ImageActivity"
             android:exported="false"
             android:label="@string/title_activity_image"
             android:theme="@style/Theme.NAIView" />
         <activity
-            android:name=".ImageListActivity"
+            android:name=".image.ImageListActivity"
             android:exported="false"
             android:label="@string/title_activity_image"
             android:theme="@style/Theme.NAIView" />
@@ -66,7 +69,7 @@
             android:label="@string/title_activity_suggest"
             android:theme="@style/Theme.NAIView" />
         <activity
-            android:name=".PromptActivity"
+            android:name=".prompt.PromptActivity"
             android:exported="true"
             android:label="@string/title_activity_prompt"
             android:theme="@style/Theme.NAIView" />
@@ -88,10 +91,53 @@
             </intent-filter>
         </activity>
         <activity
+            android:name=".explorer.ExplorerActivity"
+            android:exported="false"
+            android:label="@string/action_explorer"
+            android:theme="@style/Theme.NAIView" />
+        <activity
+            android:name=".explorer.MusicActivity"
+            android:exported="false"
+            android:label="@string/title_activity_music"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.NAIView" />
+        <!-- plays the music in the background; stops when the app is removed from the recent apps -->
+        <service
+            android:name=".explorer.MusicService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="true" />
+        <activity
+            android:name=".memo.MemoListActivity"
+            android:exported="false"
+            android:label="@string/memo_list"
+            android:theme="@style/Theme.NAIView" />
+        <activity
+            android:name=".memo.MemoActivity"
+            android:exported="false"
+            android:label="@string/memo"
+            android:theme="@style/Theme.NAIView"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".memo.CalculateActivity"
+            android:exported="false"
+            android:label="@string/calculator"
+            android:theme="@style/Theme.NAIView" />
+        <activity
             android:name=".miviewer.MIViewerActivity"
             android:exported="true"
             android:label="@string/mi_moving_mode"
             android:theme="@style/Theme.NAIView" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/share_paths" />
+        </provider>
     </application>
 
 </manifest>

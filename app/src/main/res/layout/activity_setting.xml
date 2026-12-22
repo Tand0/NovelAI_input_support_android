@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical"
+    android:theme="@style/Theme.MaterialComponents.DayNight">
+
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/setting_nai"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:title="@string/setting_nai"
+        app:titleTextColor="@color/design_default_color_primary" />
+
+    <ScrollView
+        android:layout_width="fill_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="fill_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="fill_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/setting_device" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:text="@string/exif_summary" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/setting_exif"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="35sp"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/exif"
+                app:summary="@string/exif_summary"
+                app:title="@string/exif" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:text="@string/setting_update_summary" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/setting_update"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="35sp"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/setting_update"
+                app:summary="@string/setting_update_summary"
+                app:title="@string/setting_update" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:text="@string/setting_update_seed_summary" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/setting_update_seed"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="35sp"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/setting_update_seed"
+                app:summary="@string/setting_update_seed_summary"
+                app:title="@string/setting_update_seed" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:text="@string/setting_music_continuous_summary" />
+            <!-- saved to preferences with the key "setting_music_continuous" by SettingAbstractActivity -->
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/setting_music_continuous"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="35sp"
+                android:checked="true"
+                android:minHeight="48dp"
+                android:text="@string/setting_music_continuous" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:text="@string/setting_music_random_summary" />
+            <!-- saved to preferences with the key "setting_music_random" by SettingAbstractActivity -->
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/setting_music_random"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="35sp"
+                android:checked="false"
+                android:minHeight="48dp"
+                android:text="@string/setting_music_random" />
+
+            <!-- opened by MyApplication#action() (see SettingActivity#onMyCreate) -->
+            <Button
+                android:id="@+id/action_policy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:layout_marginTop="16dp"
+                android:drawableLeft="@drawable/ic_policy"
+                android:text="@string/action_policy"
+                tools:ignore="RtlHardcoded" />
+
+            <Button
+                android:id="@+id/action_report"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:text="@string/action_report" />
+
+            <Button
+                android:id="@+id/action_oss_licenses"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="25sp"
+                android:text="@string/action_oss_licenses" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

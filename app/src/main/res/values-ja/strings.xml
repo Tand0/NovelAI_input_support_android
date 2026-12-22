@@ -16,11 +16,9 @@
     <string name="reply_title">デフォルトリプライアクション</string>
 
     <!-- Sync Preferences -->
-    <string name="setting_login">ログイン設定</string>
-    <string name="setting_login_hint">NovelAIのアカウントを入力してください</string>
-    <string name="action_create_account_hint">画像を生成するにはNovelAIのアカウントが必要です</string>
     <string name="action_report">Issues report</string>
-    <string name="action_report_hint">AI を使用してコンテンツを生成するアプリには、ユーザーがアプリを終了せずにデベロッパーに不適切なコンテンツを報告または通報できるアプリ内ユーザー レポート機能が用意されていなければなりません。</string>
+    <string name="action_oss_licenses">オープンソースライセンス</string>
+    <string name="oss_license_read_error">ライセンス文を読み込めませんでした。</string>
     <string name="setting_login_email_hint">Novel AIのメールアドレス</string>
     <string name="setting_login_email">メール</string>
     <string name="setting_login_password">パスワード</string>
@@ -33,8 +31,6 @@
     <string name="setting_width_x_height_summary">サイズ</string>
 
     <string name="setting_nai">NAIの設定</string>
-    <string name="prompt_model">モデル(default:nai–diffusion–4-5-curated)</string>
-    <string name="prompt_model_summary">model data</string>
     <string name="prompt_steps">ステップ</string>
     <string name="prompt_steps_summary">steps(default:23)</string>
     <string name="prompt_scale">プロンプトガイダンス</string>
@@ -75,7 +71,6 @@
     <string name="menu_arrow2">----&gt;</string>
     <string name="menu_arrow3">--------&gt;</string>
     <string name="action_settings">設定</string>
-    <string name="action_main_settings">アカウント設定</string>
     <string name="action_prompt">プロンプト</string>
     <string name="action_prompt_layout">プロンプトレイアウト</string>
     <string name="action_ok_prompt">〇プロンプト</string>
@@ -88,7 +83,6 @@
     <string name="action_load">ロード</string>
     <string name="action_connect_to">ネット接続</string>
     <string name="action_policy">プライバシポリシーと説明</string>
-    <string name="action_create_account">アカウント作成</string>
     <string name="action_back">戻る</string>
     <string name="action_clear">クリア</string>
     <string name="privacy_policy_url">https://github.com/Tand0/NovelAI_input_support_android/blob/main/README_jp.md</string>
@@ -106,7 +100,8 @@
     <string name="menu_nai">Novel AI REST APIの使用</string>
     <string name="menu_default">デフォルト</string>
     <string name="generate_image">/ai/generate-image</string>
-    <string name="generate_image_reload">画像リストリフレッシュ</string>
+    <string name="action_share_image">画像を共有</string>
+    <string name="share_image_failed">画像の共有に失敗しました</string>
     <string name="upscale">/ai/upscale</string>
     <string name="upscale_summary">Upscale:2倍or4倍</string>
     <string name="upscale_button">(NovelAI)画像拡大</string>
@@ -119,8 +114,6 @@
     <string name="i2i">(i2i)Image2Image の使用</string>
     <string name="i2i_summary">画像を元に画像を生成する</string>
     <string name="subscription">/user/subscription</string>
-    <string name="subscription_button">(NovelAI)サブスク確認</string>
-    <string name="subscription_summary">サブスクの状況を確認します\n結果はメインアクティビテイのログに表示されます。</string>
     <string name="suggest_tags">/ai/generate-image/suggest-tags</string>
     <string name="suggest_tags_summary">サジェスト(予測)リストを取得</string>
     <string name="title_activity_setting">設定</string>
@@ -231,4 +224,93 @@
     <string name="mi_sparkling_random_len">輝きの中心からの距離(ランダム)</string>
 
     <string name="mi_reset">リセット</string>
+
+    <!-- memo / calculator (com.github.tand0.naiview.memo) -->
+    <string name="calculator">電卓</string>
+    <string name="memo_list">メモ一覧</string>
+    <string name="memo">メモ帳</string>
+    <string name="back">戻る</string>
+    <string name="yes">はい</string>
+    <string name="no">いいえ</string>
+    <string name="memo_add">新規メモ</string>
+    <string name="memo_list_empty">メモはまだありません。\n＋ボタンで作成できます。</string>
+    <string name="memo_no_title">(空のメモ)</string>
+    <string name="memo_updated_at">変更: %1$s</string>
+    <string name="memo_hint">メモを入力</string>
+    <string name="save">保存</string>
+    <string name="undo">元に戻す</string>
+    <string name="redo">やり直し</string>
+    <string name="search">検索</string>
+    <string name="replace">置換</string>
+    <string name="share">共有</string>
+    <string name="memo_copy">コピー</string>
+    <string name="cut">切り取り</string>
+    <string name="paste">貼り付け</string>
+    <string name="delete">削除</string>
+    <string name="delete_memo">メモ削除</string>
+    <string name="delete_memo_description">このメモ帳を本体ごと削除</string>
+    <string name="search_hint">検索する文字</string>
+    <string name="replace_hint">置換後の文字</string>
+    <string name="find_previous">前へ</string>
+    <string name="find_next">次へ</string>
+    <string name="replace_one">置換</string>
+    <string name="replace_all">すべて</string>
+    <string name="search_empty">検索する文字を入力してください</string>
+    <string name="search_not_found">見つかりません</string>
+    <string name="memo_saved">メモを保存しました</string>
+    <string name="memo_not_changed">変更はありません</string>
+    <string name="memo_save_failed">メモを保存できませんでした</string>
+    <string name="memo_delete_confirm">このメモ帳を本体ごと削除しますか？\n削除すると元に戻せません。</string>
+    <string name="memo_deleted">メモを削除しました</string>
+    <string name="memo_too_large">容量警告: メモが100KBを超えています</string>
+    <string name="memo_empty">メモが空です</string>
+    <string name="memo_no_selection">文字を選択してください</string>
+    <string name="memo_no_clip">貼り付ける内容がありません</string>
+    <string name="memo_copy_failed">テキストが大きすぎてコピーできません</string>
+    <string name="memo_share_failed">テキストが大きすぎて共有できません</string>
+    <string name="log_open_calculator">電卓を開きました</string>
+    <string name="log_calculator_result">電卓の計算結果: %1$s</string>
+    <string name="log_calculator_error">電卓でエラーになりました</string>
+    <string name="calculator_no_number">クリップボードに12桁以内の数値がありません</string>
+    <string name="log_open_memo_list">メモ一覧を開きました</string>
+    <string name="log_open_memo">メモを開きました</string>
+    <string name="log_new_memo">新規メモを開きました</string>
+    <string name="log_share">テキストを共有します</string>
+    <plurals name="replaced">
+        <item quantity="other">%d件置換しました</item>
+    </plurals>
+    <string name="action_select_photos">写真の選択を変更</string>
+    <string name="photo_access_partial">選択された写真だけを表示します。画像をタップして「写真の選択を変更」から変更できます。</string>
+    <string name="photo_access_denied_title">写真にアクセスできません</string>
+    <string name="photo_access_denied">写真と動画へのアクセスが許可されていません。画像を表示するには、設定を開き、「権限」の「写真と動画」を許可してください。</string>
+    <string name="action_open_settings">設定を開く</string>
+    <string name="action_share_tree">共有</string>
+    <string name="share_tree_failed">ツリーを共有できませんでした</string>
+    <!-- explorer / music -->
+    <string name="action_explorer">Explorerモード</string>
+    <string name="title_activity_music">音楽</string>
+    <string name="explorer_loading">読み込み中…</string>
+    <string name="explorer_empty">画像も音楽も見つかりません。</string>
+    <string name="explorer_access_denied_title">写真と音楽にアクセスできません</string>
+    <string name="explorer_access_denied">写真・動画と音楽へのアクセスが許可されていません。表示するには、設定を開き、「権限」の「写真と動画」と「音楽とオーディオ」を許可してください。</string>
+    <string name="explorer_access_partial">選択された写真だけを表示します。</string>
+    <string name="explorer_internal_storage">内部ストレージ</string>
+    <string name="explorer_volume">ストレージ (%1$s)</string>
+    <string name="explorer_folder_count">画像 %1$d / 音楽 %2$d</string>
+    <string name="explorer_open_folder">フォルダ %1$s を開く</string>
+    <string name="explorer_close_folder">フォルダ %1$s を閉じる</string>
+    <string name="music_play">再生</string>
+    <string name="music_pause">一時停止</string>
+    <string name="music_stop">停止</string>
+    <string name="music_previous">前の曲</string>
+    <string name="music_next">次の曲</string>
+    <string name="music_seek">再生位置</string>
+    <string name="music_number">%1$d / %2$d</string>
+    <string name="setting_music_continuous">連続再生</string>
+    <string name="setting_music_continuous_summary">曲が終わったら同じフォルダの次の曲を再生する (オフ: 停止する)</string>
+    <string name="setting_music_random">ランダム再生</string>
+    <string name="setting_music_random_summary">曲をランダムな順で再生する (オフ: 順番に再生する)</string>
+    <string name="music_channel">音楽の再生</string>
+    <string name="music_channel_description">再生中の音楽と、再生・一時停止・停止のボタンを表示します</string>
+    <string name="explorer_playing">再生中: %1$s</string>
 </resources>

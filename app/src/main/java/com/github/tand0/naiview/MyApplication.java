@@ -6,7 +6,9 @@ import android.app.Application;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.provider.MediaStore;
 import androidx.annotation.NonNull;
 import androidx.preference.PreferenceManager;
 
@@ -30,11 +32,21 @@ import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.github.tand0.naiview.image.ImageActivity;
+import com.github.tand0.naiview.image.ImageJumper;
+import com.github.tand0.naiview.license.OssLicenseActivity;
+import com.github.tand0.naiview.prompt.PromptActivity;
 import com.github.tand0.naiview.adapter.UriEtc;
 import com.github.tand0.naiview.data.Data;
-import com.github.tand0.naiview.data.PromptType;
+import com.github.tand0.naiview.prompt.PromptType;
 import com.github.tand0.naiview.data.TextType;
 import com.github.tand0.naiview.miviewer.MIViewerData;
+import com.github.tand0.naiview.explorer.ExplorerActivity;
+import com.github.tand0.naiview.explorer.MusicPlayer;
+import com.github.tand0.naiview.memo.CalculateActivity;
+import com.github.tand0.naiview.memo.CalculatorEngine;
+import com.github.tand0.naiview.memo.MemoListActivity;
+import com.github.tand0.naiview.memo.MemoDatabase;
 
 
 /** application.
@@ -79,11 +91,6 @@ public class MyApplication  extends Application {
     }
 
     /**
-     * novelai top page
-     */
-    public static final String CREATE_ACCOUNT_URL = "https://novelai.net/";
-
-    /**
      * on create
      */
     @Override
@@ -92,6 +99,8 @@ public class MyApplication  extends Application {
         // Create the log holder and load the saved tree here, so that they are
         // available even when the process is restored into an activity other than MainActivity.
         this.viewModel = new MainViewModel();
+        // the model setting ("prompt_model") was removed; delete the value saved by older versions
+        PreferenceManager.getDefaultSharedPreferences(this).edit().remove("prompt_model").apply();
         loadInternal(this);
     }
 
@@ -101,6 +110,45 @@ public class MyApplication  extends Application {
      */
     public MainViewModel getViewModel() {
         return this.viewModel;
+    }
+
+    /** music player of the explorer mode (created on first use). Plays until the app ends */
+    private MusicPlayer musicPlayer;
+
+    /**
+     * getter for the music player. Use on the main thread.
+     * @return music player
+     */
+    public MusicPlayer getMusicPlayer() {
+        if (musicPlayer == null) {
+            musicPlayer = new MusicPlayer(this);
+        }
+        return musicPlayer;
+    }
+
+    /** memo database (created on first use) */
+    private MemoDatabase memoDatabase;
+
+    /** calculator. Kept here so that the M and GT memories survive closing the calculator */
+    private final CalculatorEngine calculator = new CalculatorEngine();
+
+    /**
+     * getter for memo database
+     * @return memo database
+     */
+    public synchronized MemoDatabase getMemoDatabase() {
+        if (memoDatabase == null) {
+            memoDatabase = new MemoDatabase(this);
+        }
+        return memoDatabase;
+    }
+
+    /**
+     * getter for calculator
+     * @return calculator
+     */
+    public CalculatorEngine getCalculator() {
+        return calculator;
     }
 
     /** append log
@@ -278,6 +326,101 @@ public class MyApplication  extends Application {
     public LinkedList<UriEtc> getUriEtcList() {
         return uriEtcList;
     }
+
+    /** state of the media store when {@link #uriEtcList} was built (null if not built yet) */
+    private String uriEtcListSignature = null;
+
+    /** photo access when {@link #uriEtcList} was built */
+    private PhotoAccess uriEtcListAccess = PhotoAccess.NONE;
+
+    /** access to the photos of the media store */
+    public enum PhotoAccess {
+        /** all photos (READ_MEDIA_IMAGES) */
+        FULL,
+        /** only the photos selected by the user (READ_MEDIA_VISUAL_USER_SELECTED, Android 14+) */
+        PARTIAL,
+        /** no access */
+        NONE
+    }
+
+    /**
+     * get the current access to the photos
+     * @param context context
+     * @return access to the photos
+     */
+    public static PhotoAccess getPhotoAccess(Context context) {
+        if (context.checkSelfPermission(android.Manifest.permission.READ_MEDIA_IMAGES)
+                == PackageManager.PERMISSION_GRANTED) {
+            return PhotoAccess.FULL;
+        }
+        if (context.checkSelfPermission(android.Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+                == PackageManager.PERMISSION_GRANTED) {
+            return PhotoAccess.PARTIAL;
+        }
+        return PhotoAccess.NONE;
+    }
+
+    /**
+     * get the current state of the media store.
+     * It changes when an image is added, changed or deleted.
+     * @param context context
+     * @return media store version and generation of each external volume
+     */
+    private static String getMediaStoreSignature(Context context) {
+        StringBuilder text = new StringBuilder(getPhotoAccess(context).name())
+                .append(';').append(MediaStore.getVersion(context));
+        for (String volume : MediaStore.getExternalVolumeNames(context)) {
+            text.append(';').append(volume).append('=')
+                    .append(MediaStore.getGeneration(context, volume));
+        }
+        return text.toString();
+    }
+
+    /**
+     * remember the state of the media store. Call this just before building {@link #uriEtcList}.
+     * @param context context
+     */
+    public void markUriEtcListLoaded(Context context) {
+        uriEtcListAccess = getPhotoAccess(context);
+        try {
+            uriEtcListSignature = getMediaStoreSignature(context);
+        } catch (RuntimeException e) {
+            uriEtcListSignature = null;
+        }
+    }
+
+    /**
+     * clear {@link #uriEtcList} if the photo access has changed since it was built
+     * (for example, the user changed the selected photos or revoked the permission).
+     * @param context context
+     */
+    public void refreshUriEtcListIfAccessChanged(Context context) {
+        if (!uriEtcList.isEmpty() && (getPhotoAccess(context) != uriEtcListAccess)) {
+            uriEtcList.clear();
+            appendLog("Image list refreshed (photo access changed)");
+        }
+    }
+
+    /**
+     * clear {@link #uriEtcList} if the media store has changed since it was built,
+     * so that it is built again with the new images.
+     * @param context context
+     */
+    public void refreshUriEtcListIfChanged(Context context) {
+        if (uriEtcList.isEmpty()) {
+            return;
+        }
+        String signature;
+        try {
+            signature = getMediaStoreSignature(context);
+        } catch (RuntimeException e) {
+            signature = null;
+        }
+        if ((signature == null) || !signature.equals(uriEtcListSignature)) {
+            uriEtcList.clear();
+            appendLog("Image list refreshed");
+        }
+    }
     /**
      * setter for imagePosition data
      *
@@ -286,40 +429,16 @@ public class MyApplication  extends Application {
     public void setImagePosition(int imagePosition) {
         this.imagePosition = imagePosition;
     }
-    /** default model name (same as the R.string.prompt_model label) */
-    public static final String DEFAULT_PROMPT_MODEL = "nai-diffusion-4-5-curated";
-    /**
-     * get the model name
-     * @param preferences preferences
-     * @return model name, {@link #DEFAULT_PROMPT_MODEL} if not set
-     */
-    public String getPromptModel(SharedPreferences preferences) {
-        return preferences.getString("prompt_model", DEFAULT_PROMPT_MODEL).trim();
-    }
-    /**
-     * check whether the model is V4 or later ("nai-diffusion-4...")
-     * @param preferences preferences
-     * @return true for V4 / V4.5
-     */
-    public boolean isPromptModelV4(SharedPreferences preferences) {
-        String target = getPromptModel(preferences);
-        return target.toLowerCase().trim().contains("nai-diffusion-4");
-    }
     /**
      * convert words for V4 models: "_" to space (emoticons such as "^_^" are kept).
-     * Does nothing for other models.
      * @param values words, may be null
      * @return converted words
      */
     public String changeValuesForV4(String values) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         values = (values == null) ? "" : values;
-        if (isPromptModelV4(preferences)) {
-            values = values.replace("_"," ");
-            // restore emoticons such as "^_^" which were broken by the replacement above
-            values = values.replaceAll("([\\^@])\\s+([\\^@])","$1_$2");
-        }
-        return values;
+        values = values.replace("_"," ");
+        // restore emoticons such as "^_^" which were broken by the replacement above
+        return values.replaceAll("([\\^@])\\s+([\\^@])","$1_$2");
     }
     /**
      * setting: update the prompts from the image metadata
@@ -344,6 +463,45 @@ public class MyApplication  extends Application {
      */
     public boolean getUpdateNAISeed(SharedPreferences preferences) {
         return preferences.getBoolean("setting_update_seed", true);
+    }
+    /**
+     * setting: when a song ends, play the next song in the same folder
+     * @param preferences preferences
+     * @return true for continuous play, false to stop (default true)
+     */
+    public boolean getMusicContinuous(SharedPreferences preferences) {
+        return preferences.getBoolean("setting_music_continuous", true);
+    }
+    /**
+     * setting: play the songs in random order
+     * @param preferences preferences
+     * @return true for random order, false for the order of the names (default false)
+     */
+    public boolean getMusicRandom(SharedPreferences preferences) {
+        return preferences.getBoolean("setting_music_random", false);
+    }
+    /**
+     * tell the user that the files cannot be shown, and offer to open the app settings.
+     * After "don't allow" was chosen twice, the system no longer shows the permission request,
+     * so the settings screen is the only way to allow the access.
+     * @param activity activity
+     * @param title title
+     * @param message message
+     */
+    public static void showAccessDeniedDialog(Activity activity, int title, int message) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        new android.app.AlertDialog.Builder(activity)
+                .setTitle(title)
+                .setMessage(message)
+                .setPositiveButton(R.string.action_open_settings, (dialog, which) -> {
+                    Intent intent = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                            Uri.fromParts("package", activity.getPackageName(), null));
+                    activity.startActivity(intent);
+                })
+                .setNegativeButton(R.string.menu_cancel, null)
+                .show();
     }
     /** preference keys of the character positions: ch1 x, ch1 y, ch2 x, ch2 y */
     public static final String[] LOCATIONS = {
@@ -383,8 +541,12 @@ public class MyApplication  extends Application {
             intent.setData(Uri.parse(privacyPolicyUrl));
             context.startActivity(intent);
             return true;
+        } else if (id == R.id.action_oss_licenses) {
+            Intent intent = new Intent(context, OssLicenseActivity.class);
+            context.startActivity( intent );
+            return true;
         } else if (id == R.id.action_settings) {
-            Intent intent = new Intent(context, Setting2Activity.class);
+            Intent intent = new Intent(context, SettingActivity.class);
             context.startActivity( intent );
             return true;
         } else if (id == R.id.action_prompt) {
@@ -396,18 +558,26 @@ public class MyApplication  extends Application {
             context.startActivity( intent );
             return true;
         } else if (id == R.id.action_image) {
+            refreshUriEtcListIfChanged(context);
             Intent intent = new Intent(context, ImageActivity.class);
+            context.startActivity( intent );
+            return true;
+        } else if (id == R.id.action_explorer) {
+            Intent intent = new Intent(context, ExplorerActivity.class);
+            context.startActivity( intent );
+            return true;
+        } else if (id == R.id.action_memo) {
+            Intent intent = new Intent(context, MemoListActivity.class);
+            context.startActivity( intent );
+            return true;
+        } else if (id == R.id.action_calculator) {
+            Intent intent = new Intent(context, CalculateActivity.class);
             context.startActivity( intent );
             return true;
         } else if (id == R.id.action_policy) {
             String privacyPolicyUrl = this.getResources().getString(R.string.privacy_policy_url);
             Intent intent = new Intent(Intent.ACTION_VIEW);
             intent.setData(Uri.parse(privacyPolicyUrl));
-            context.startActivity(intent);
-            return true;
-        } else if (id == R.id.action_create_account) {
-            Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setData(Uri.parse(CREATE_ACCOUNT_URL));
             context.startActivity(intent);
             return true;
         }

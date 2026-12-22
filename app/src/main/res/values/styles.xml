@@ -1,8 +1,71 @@
 <resources>
     <style name="BoxCheckBox" parent="android:Widget.CompoundButton.CheckBox">
         <item name="android:button">@drawable/box_checkbox</item>
+        <item name="android:buttonTint">@color/list_icon_tint</item>
+        <!-- MaterialCheckBox (inflated in place of CheckBox) uses this one -->
+        <item name="buttonTint">@color/list_icon_tint</item>
+        <!-- the same space between the icon and the text as the explorer mode -->
+        <item name="android:paddingStart">12dp</item>
     </style>
     <style name="EyesCheckBox" parent="android:Widget.CompoundButton.CheckBox">
         <item name="android:button">@drawable/eyes_checkbox</item>
+        <item name="android:buttonTint">@color/list_icon_tint</item>
+        <!-- MaterialCheckBox (inflated in place of CheckBox) uses this one -->
+        <item name="buttonTint">@color/list_icon_tint</item>
+    </style>
+
+    <!-- 電卓のキー -->
+    <style name="CalculatorKey" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_margin">3dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <style name="CalculatorKey.Operator">
+        <item name="android:textSize">28sp</item>
+    </style>
+
+    <style name="CalculatorKey.Number">
+        <item name="android:textSize">26sp</item>
+        <item name="backgroundTint">?attr/colorSurfaceContainerHighest</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="CalculatorKey.Clear">
+        <item name="backgroundTint">?attr/colorErrorContainer</item>
+        <item name="android:textColor">?attr/colorOnErrorContainer</item>
+    </style>
+
+    <style name="CalculatorKey.Equal">
+        <item name="android:textSize">26sp</item>
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+    </style>
+
+    <!-- メモ帳のボタン。狭い画面でも1行に6個並ぶように、文字を自動で縮める -->
+    <style name="MemoButton" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">2dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">3dp</item>
+        <item name="android:paddingEnd">3dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">8sp</item>
+        <item name="autoSizeMaxTextSize">14sp</item>
+        <item name="cornerRadius">10dp</item>
     </style>
 </resources>

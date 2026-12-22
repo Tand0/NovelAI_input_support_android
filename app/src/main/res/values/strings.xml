@@ -23,12 +23,9 @@
     <string name="reply_title">Default reply action</string>
 
     <!-- Sync Preferences -->
-    <string name="setting_login">Login setting</string>
-    <string name="setting_login_hint">Please enter your NovelAI account.</string>
-    <string name="action_create_account_hint">You need a NovelAI account to generate images.</string>
     <string name="action_report">Issues report</string>
-    <string name="action_report_hint">Apps that use AI to generate content must offer an in-app user reporting feature that allows users to report or flag inappropriate content to the developer without having to leave the app.
-</string>
+    <string name="action_oss_licenses">Open source licenses</string>
+    <string name="oss_license_read_error">Could not read the license text.</string>
     <string name="setting_login_email_hint">Login e-mail for Novel AI REST API</string>
     <string name="setting_login_email">Login e-mail</string>
     <string name="setting_login_password">Login password</string>
@@ -41,8 +38,6 @@
     <string name="setting_width_x_height_summary">Size</string>
 
     <string name="setting_nai">Setting NAI</string>
-    <string name="prompt_model">model(default:nai-diffusion-4-5-curated)</string>
-    <string name="prompt_model_summary">model data</string>
     <string name="prompt_steps">steps(default:23)</string>
     <string name="prompt_steps_summary">steps(default:23)</string>
     <string name="prompt_scale">Prompt guidance</string>
@@ -83,7 +78,6 @@
     <string name="menu_arrow2">----&gt;</string>
     <string name="menu_arrow3">--------&gt;</string>
     <string name="action_settings">Settings</string>
-    <string name="action_main_settings">Account settings</string>
     <string name="action_prompt">Prompt</string>
     <string name="action_prompt_layout">Prompt layout</string>
     <string name="action_ok_prompt">-- prompt</string>
@@ -96,7 +90,6 @@
     <string name="action_load">Load</string>
     <string name="action_connect_to">Connect to The Internet</string>
     <string name="action_policy">Privacy Policy and Overview</string>
-    <string name="action_create_account">Create account</string>
     <string name="action_back">&lt;-</string>
     <string name="action_clear">Clear</string>
     <string name="privacy_policy_url">https://github.com/Tand0/NovelAI_input_support_android/blob/main/README.md</string>
@@ -114,7 +107,8 @@
     <string name="menu_nai">Use Novel AI REST API</string>
     <string name="menu_default">Default</string>
     <string name="generate_image">/ai/generate-image</string>
-    <string name="generate_image_reload">Refresh Image List</string>
+    <string name="action_share_image">Share Image</string>
+    <string name="share_image_failed">Failed to share the image</string>
     <string name="upscale">/ai/upscale</string>
     <string name="upscale_summary">Upscale: x2 or x4</string>
     <string name="upscale_button">(NovelAI)Upscale</string>
@@ -127,8 +121,6 @@
     <string name="i2i">(i2i)Use Image2Image</string>
     <string name="i2i_summary">Use image to image</string>
     <string name="subscription">/user/subscription</string>
-    <string name="subscription_button">(NovelAI)Inspect subscription</string>
-    <string name="subscription_summary">Check the status of your subscription.\nThe results will be displayed in the main activity log.</string>
     <string name="suggest_tags">/ai/generate-image/suggest-tags</string>
     <string name="suggest_tags_summary">Get suggest list</string>
 
@@ -235,4 +227,93 @@
 
     <string name="mi_reset">Reset</string>
 
+    <!-- memo / calculator (com.github.tand0.naiview.memo) -->
+    <string name="calculator">Calculator</string>
+    <string name="memo_list">Memo list</string>
+    <string name="memo">Memo</string>
+    <string name="back">Back</string>
+    <string name="yes">Yes</string>
+    <string name="no">No</string>
+    <string name="memo_add">New memo</string>
+    <string name="memo_list_empty">No memos yet.\nTap + to create one.</string>
+    <string name="memo_no_title">(Blank memo)</string>
+    <string name="memo_updated_at">Updated: %1$s</string>
+    <string name="memo_hint">Write a memo</string>
+    <string name="save">Save</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
+    <string name="search">Search</string>
+    <string name="replace">Replace</string>
+    <string name="share">Share</string>
+    <string name="memo_copy">Copy</string>
+    <string name="cut">Cut</string>
+    <string name="paste">Paste</string>
+    <string name="delete">Delete</string>
+    <string name="delete_memo">Del. memo</string>
+    <string name="delete_memo_description">Delete this whole memo</string>
+    <string name="search_hint">Find</string>
+    <string name="replace_hint">Replace with</string>
+    <string name="find_previous">Prev</string>
+    <string name="find_next">Next</string>
+    <string name="replace_one">Replace</string>
+    <string name="replace_all">All</string>
+    <string name="search_empty">Enter text to find</string>
+    <string name="search_not_found">Not found</string>
+    <string name="memo_saved">Memo saved</string>
+    <string name="memo_not_changed">No changes to save</string>
+    <string name="memo_save_failed">Could not save the memo</string>
+    <string name="memo_delete_confirm">Delete this whole memo? This cannot be undone.</string>
+    <string name="memo_deleted">Memo deleted</string>
+    <string name="memo_too_large">Warning: this memo is larger than 100 KB</string>
+    <string name="memo_empty">The memo is empty</string>
+    <string name="memo_no_selection">Select some text first</string>
+    <string name="memo_no_clip">The clipboard is empty</string>
+    <string name="memo_copy_failed">The text is too large to copy</string>
+    <string name="memo_share_failed">The text is too large to share</string>
+    <string name="log_open_calculator">Opened the calculator</string>
+    <string name="log_calculator_result">Calculator result: %1$s</string>
+    <string name="log_calculator_error">Calculator error</string>
+    <string name="calculator_no_number">The clipboard does not contain a number of up to 12 digits</string>
+    <string name="log_open_memo_list">Opened the memo list</string>
+    <string name="log_open_memo">Opened a memo</string>
+    <string name="log_new_memo">Created a new memo</string>
+    <string name="log_share">Shared text</string>
+    <plurals name="replaced">
+        <item quantity="one">Replaced %d match</item>
+        <item quantity="other">Replaced %d matches</item>
+    </plurals>
+    <string name="action_select_photos">Change selected photos</string>
+    <string name="photo_access_partial">Only the photos you selected are shown. Tap the image and choose \"Change selected photos\" to change them.</string>
+    <string name="photo_access_denied_title">Cannot access photos</string>
+    <string name="photo_access_denied">This app is not allowed to access your photos and videos. To show images, open the settings and allow \"Photos and videos\" in Permissions.</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_share_tree">Share</string>
+    <string name="share_tree_failed">Failed to share the tree</string>
+    <!-- explorer / music -->
+    <string name="action_explorer">Explorer mode</string>
+    <string name="title_activity_music">Music</string>
+    <string name="explorer_loading">Loading…</string>
+    <string name="explorer_empty">No images or music found.</string>
+    <string name="explorer_access_denied_title">Cannot access photos and music</string>
+    <string name="explorer_access_denied">This app is not allowed to access your photos, videos and music. To show them, open the settings and allow \"Photos and videos\" and \"Music and audio\" in Permissions.</string>
+    <string name="explorer_access_partial">Only the photos you selected are shown.</string>
+    <string name="explorer_internal_storage">Internal storage</string>
+    <string name="explorer_volume">Storage (%1$s)</string>
+    <string name="explorer_folder_count">Images %1$d / Music %2$d</string>
+    <string name="explorer_open_folder">Open folder %1$s</string>
+    <string name="explorer_close_folder">Close folder %1$s</string>
+    <string name="music_play">Play</string>
+    <string name="music_pause">Pause</string>
+    <string name="music_stop">Stop</string>
+    <string name="music_previous">Previous</string>
+    <string name="music_next">Next</string>
+    <string name="music_seek">Play position</string>
+    <string name="music_number">%1$d / %2$d</string>
+    <string name="setting_music_continuous">Continuous play</string>
+    <string name="setting_music_continuous_summary">When a song ends, play the next song in the same folder (off: stop)</string>
+    <string name="setting_music_random">Random play</string>
+    <string name="setting_music_random_summary">Play the songs in random order (off: in order)</string>
+    <string name="music_channel">Music playback</string>
+    <string name="music_channel_description">Shows the music being played, with play, pause and stop buttons</string>
+    <string name="explorer_playing">Playing: %1$s</string>
 </resources>

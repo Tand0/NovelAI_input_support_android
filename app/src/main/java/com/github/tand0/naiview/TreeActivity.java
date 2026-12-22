@@ -1,6 +1,8 @@
 package com.github.tand0.naiview;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.ContentResolver;
 import android.content.Intent;
 import android.net.Uri;
@@ -11,6 +13,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
 
 import android.view.Menu;
 import android.view.MenuItem;
@@ -23,12 +26,15 @@ import org.json.JSONObject;
 
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
+import java.nio.file.Files;
 
+import com.github.tand0.naiview.prompt.PromptActivity;
 import com.github.tand0.naiview.databinding.ActivityTreeBinding;
 import com.github.tand0.naiview.adapter.JSONListAdapter;
 
@@ -98,6 +104,7 @@ public class TreeActivity extends AppCompatActivity {
         binding.actionSaveInternal.setOnClickListener(v->saveInternal());
         binding.actionSaveExternal.setOnClickListener(v->save());
         binding.actionLoad.setOnClickListener(v->load());
+        binding.actionShareTree.setOnClickListener(v->share());
         //
         adapter = new JSONListAdapter<>(this, android.R.layout.simple_list_item_1);
         //
@@ -233,14 +240,8 @@ public class TreeActivity extends AppCompatActivity {
      */
     public void saveForASFResult(Uri uri) {
         MyApplication a = (MyApplication) this.getApplication();
-        JSONArray array = a.getTop();
-        if (array == null) {
-            return;
-        }
-        String result;
-        try {
-            result = array.toString(2);
-        } catch (JSONException e) {
+        String result = getTreeJsonText();
+        if (result == null) {
             return;
         }
         try (OutputStream os = getContentResolver().openOutputStream(uri)) {
@@ -253,5 +254,96 @@ public class TreeActivity extends AppCompatActivity {
                     e.getMessage();
             a.appendLog( text);
         }
+    }
+
+    /**
+     * the tree as JSON text. The same text is saved to a file ({@link #saveForASFResult(Uri)})
+     * and shared ({@link #share()}).
+     * @return JSON text, or null if there is no tree
+     */
+    private String getTreeJsonText() {
+        MyApplication a = (MyApplication) this.getApplication();
+        JSONArray array = a.getTop();
+        if (array == null) {
+            return null;
+        }
+        try {
+            return array.toString(2);
+        } catch (JSONException e) {
+            return null;
+        }
+    }
+
+    /** the largest JSON text shared as plain text. A longer one is shared as a file */
+    private static final int SHARE_TEXT_MAX_LENGTH = 100_000;
+
+    /**
+     * share the tree with other applications. The content is the same JSON text as the saved file.
+     * A short text is shared as plain text; a long one as a JSON file, because the text of
+     * an intent has a size limit.
+     */
+    public void share() {
+        MyApplication a = (MyApplication) this.getApplication();
+        String text = getTreeJsonText();
+        if (text == null) {
+            Toast.makeText(this, R.string.share_tree_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        if (text.length() <= SHARE_TEXT_MAX_LENGTH) {
+            intent.setType("text/plain");
+            intent.putExtra(Intent.EXTRA_TEXT, text);
+        } else {
+            try {
+                Uri uri = writeShareFile(text);
+                intent.setType("application/json");
+                intent.putExtra(Intent.EXTRA_STREAM, uri);
+                intent.setClipData(ClipData.newRawUri(null, uri));
+                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            } catch (IOException | IllegalArgumentException e) {
+                a.appendLog(e.getClass().getName() + "\n" + e.getMessage());
+                Toast.makeText(this, R.string.share_tree_failed, Toast.LENGTH_SHORT).show();
+                return;
+            }
+        }
+        try {
+            startActivity(Intent.createChooser(intent, getString(R.string.action_share_tree)));
+            a.appendLog("Action: share tree (" + text.length() + " chars)");
+        } catch (ActivityNotFoundException | IllegalStateException e) {
+            a.appendLog(e.getClass().getName() + "\n" + e.getMessage());
+            Toast.makeText(this, R.string.share_tree_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /**
+     * write the JSON text to the cache for sharing, with the same name as the saved file.
+     * Each share uses a new directory, because the receiver may still be reading the previous file.
+     * Directories older than one day are deleted.
+     * @param text JSON text
+     * @return uri of the file (by {@link FileProvider})
+     * @throws IOException if writing failed
+     */
+    private Uri writeShareFile(String text) throws IOException {
+        File share = new File(getCacheDir(), "share");
+        long now = System.currentTimeMillis();
+        File[] old = share.listFiles((dir, name) -> name.startsWith("tree_"));
+        if (old != null) {
+            for (File directory : old) {
+                if (directory.lastModified() < now - 24L * 60 * 60 * 1000) {
+                    File[] files = directory.listFiles();
+                    if (files != null) {
+                        for (File file : files) {
+                            Files.deleteIfExists(file.toPath());
+                        }
+                    }
+                    Files.deleteIfExists(directory.toPath());
+                }
+            }
+        }
+        File directory = new File(share, "tree_" + now);
+        Files.createDirectories(directory.toPath());
+        File file = new File(directory, TITLE);
+        Files.write(file.toPath(), text.getBytes(Charset.defaultCharset()));
+        return FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", file);
     }
 }

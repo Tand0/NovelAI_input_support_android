@@ -1,0 +1,24 @@
+{
+  "language": "japanese",
+  "env": {
+    "MSYS_NO_PATHCONV": "1"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(ruby)",
+      "Bash(ruby *)",
+      "PowerShell(ruby)",
+      "PowerShell(ruby *)"
+    ],
+    "deny": [
+      "Bash(git push)",
+      "Bash(git push *)",
+      "Bash(git * push)",
+      "Bash(git * push *)",
+      "PowerShell(git push)",
+      "PowerShell(git push *)",
+      "PowerShell(git * push)",
+      "PowerShell(git * push *)"
+    ]
+  }
+}

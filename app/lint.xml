@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!-- mipmap-anydpi-v26 is needed: aapt2 drops <adaptive-icon> from mipmap-anydpi,
+         and then the launcher icon falls back to the old png -->
+    <issue id="ObsoleteSdkInt">
+        <ignore path="src/main/res/mipmap-anydpi-v26" />
+    </issue>
+</lint>

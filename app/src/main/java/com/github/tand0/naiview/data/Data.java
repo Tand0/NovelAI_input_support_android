@@ -2,7 +2,8 @@ package com.github.tand0.naiview.data;
 
 import androidx.annotation.NonNull;
 
-import org.bouncycastle.util.Iterable;
+import com.github.tand0.naiview.prompt.PromptType;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;

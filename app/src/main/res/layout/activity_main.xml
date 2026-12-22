@@ -58,16 +58,47 @@
             android:drawableLeft="@drawable/ic_image"
             android:text="@string/action_image"
             tools:ignore="ButtonStyle,RtlHardcoded" />
+
+        <Button
+            android:layout_marginStart="10dp"
+            android:id="@+id/action_explorer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:drawableLeft="@drawable/ic_explorer"
+            android:text="@string/action_explorer"
+            tools:ignore="ButtonStyle,RtlHardcoded" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button
+            android:layout_marginStart="20dp"
+            android:id="@+id/action_memo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:drawableLeft="@drawable/ic_memo"
+            android:text="@string/memo"
+            tools:ignore="ButtonStyle,RtlHardcoded" />
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+        <Button
+            android:layout_marginStart="20dp"
+            android:id="@+id/action_calculator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_vertical"
+            android:drawableLeft="@drawable/ic_calculator"
+            android:text="@string/calculator"
+            tools:ignore="ButtonStyle,RtlHardcoded" />
     </LinearLayout>
 
 
-    <Button
-        android:id="@+id/action_policy"
-        android:drawableLeft="@drawable/ic_policy"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/action_policy"
-        tools:ignore="ButtonStyle,DuplicateSpeakableTextCheck,RtlHardcoded" />
 
     <ScrollView
         android:id="@+id/scroll_view"

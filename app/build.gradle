@@ -2,7 +2,6 @@
 
 plugins {
     alias(libs.plugins.android.application)
-    id "org.jetbrains.kotlin.android" apply false
 }
 
 android {
@@ -13,8 +12,8 @@ android {
         applicationId "com.github.tand0.naiview"
         minSdk 35
         targetSdk 37
-        versionCode 128
-        versionName "1.0.128"
+        versionCode 129
+        versionName "1.0.129"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -43,7 +42,6 @@ android {
         unitTests.returnDefaultValues = true
     }
     buildToolsVersion = '37.0.0'
-    ndkVersion = '30.0.14904198 rc1'
     compileSdkMinor 1
 }
 
@@ -53,9 +51,6 @@ dependencies {
 
     // https://mvnrepository.com/artifact/org.apache.commons/commons-imaging
     implementation(libs.commons.imaging)
-
-    // https://mvnrepository.com/artifact/org.bouncycastle/bcprov-jdk18on
-    implementation(libs.bcprov.jdk18on)
 
     implementation libs.androidx.preference.ktx
     implementation libs.androidx.core.ktx

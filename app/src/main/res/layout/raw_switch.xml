@@ -12,9 +12,16 @@
         android:text="@string/action_back"
         />
     <Button
-        android:id="@+id/generate_image_reload"
+        android:id="@+id/action_share_image"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/generate_image_reload"
+        android:text="@string/action_share_image"
+        />
+    <Button
+        android:id="@+id/action_select_photos"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/action_select_photos"
+        android:visibility="gone"
         />
 </LinearLayout>

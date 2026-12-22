@@ -1,5 +1,7 @@
 package com.github.tand0.naiview.adapter;
 
+import androidx.core.content.ContextCompat;
+import android.content.res.ColorStateList;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
@@ -33,7 +35,7 @@ import java.util.Locale;
 import com.github.tand0.naiview.SuggestActivity;
 import com.github.tand0.naiview.data.Data;
 import com.github.tand0.naiview.MyApplication;
-import com.github.tand0.naiview.data.PromptType;
+import com.github.tand0.naiview.prompt.PromptType;
 import com.github.tand0.naiview.R;
 import com.github.tand0.naiview.TreeActivity;
 import com.github.tand0.naiview.data.TextType;
@@ -144,6 +146,8 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
                 checkBox.setBackgroundColor(textColor);
                 checkBox.setTextColor(backgroundColor);
             }
+            // icon color: on an ignored row the background is inverted
+            checkBox.setButtonTintList(getIconTint(itemData.getIgnore()));
             checkBox.setText(value.toString());
             checkBox.setHint(String.format(Locale.ENGLISH, "%d - expand", position));
         }
@@ -153,11 +157,22 @@ public class JSONListAdapter<T extends JSONObject> extends ArrayAdapter<T> {
                 ignoreBox.setOnCheckedChangeListener(null);
                 ignoreBox.setChecked(itemData.getIgnore());
             }
+            ignoreBox.setButtonTintList(getIconTint(itemData.getIgnore()));
             ignoreBox.setText("");
             ignoreBox.setHint("");
             ignoreBox.setOnCheckedChangeListener((buttonView, isChecked) -> ignoreButton(position, isChecked));
         }
         return view;
+    }
+
+    /**
+     * color of the icons of a row (the same as the explorer mode, light in the night mode)
+     * @param ignore true if the row is ignored (the background is inverted)
+     * @return color
+     */
+    private ColorStateList getIconTint(boolean ignore) {
+        return ContextCompat.getColorStateList(getContext(),
+                ignore ? R.color.list_icon_tint_inverse : R.color.list_icon_tint);
     }
 
     /**

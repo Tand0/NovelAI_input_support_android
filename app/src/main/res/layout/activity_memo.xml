@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <Button
+            android:id="@+id/button_save"
+            style="@style/MemoButton"
+            android:text="@string/save" />
+
+        <Button
+            android:id="@+id/button_undo"
+            style="@style/MemoButton"
+            android:text="@string/undo" />
+
+        <Button
+            android:id="@+id/button_redo"
+            style="@style/MemoButton"
+            android:text="@string/redo" />
+
+        <Button
+            android:id="@+id/button_search"
+            style="@style/MemoButton"
+            android:text="@string/search" />
+
+        <Button
+            android:id="@+id/button_replace"
+            style="@style/MemoButton"
+            android:text="@string/replace" />
+
+        <Button
+            android:id="@+id/button_back"
+            style="@style/MemoButton"
+            android:text="@string/back" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <Button
+            android:id="@+id/button_share"
+            style="@style/MemoButton"
+            android:text="@string/share" />
+
+        <Button
+            android:id="@+id/button_copy"
+            style="@style/MemoButton"
+            android:text="@string/memo_copy" />
+
+        <Button
+            android:id="@+id/button_cut"
+            style="@style/MemoButton"
+            android:text="@string/cut" />
+
+        <Button
+            android:id="@+id/button_paste"
+            style="@style/MemoButton"
+            android:text="@string/paste" />
+
+        <Button
+            android:id="@+id/button_delete"
+            style="@style/MemoButton"
+            android:text="@string/delete" />
+
+        <Button
+            android:id="@+id/button_delete_memo"
+            style="@style/MemoButton"
+            android:contentDescription="@string/delete_memo_description"
+            android:text="@string/delete_memo" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/search_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/search_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="3"
+            android:hint="@string/search_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:minHeight="48dp" />
+
+        <Button
+            android:id="@+id/button_find_previous"
+            style="@style/MemoButton"
+            android:text="@string/find_previous" />
+
+        <Button
+            android:id="@+id/button_find_next"
+            style="@style/MemoButton"
+            android:text="@string/find_next" />
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/replace_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp"
+        android:visibility="gone">
+
+        <EditText
+            android:id="@+id/replace_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="3"
+            android:hint="@string/replace_hint"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:minHeight="48dp" />
+
+        <Button
+            android:id="@+id/button_replace_one"
+            style="@style/MemoButton"
+            android:text="@string/replace_one" />
+
+        <Button
+            android:id="@+id/button_replace_all"
+            style="@style/MemoButton"
+            android:text="@string/replace_all" />
+
+    </LinearLayout>
+
+    <!-- メモ本体。大きなメモでも落ちないように、内容は saveEnabled ではなく sqlite に保存する -->
+    <EditText
+        android:id="@+id/memo"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@null"
+        android:gravity="top|start"
+        android:hint="@string/memo_hint"
+        android:importantForAutofill="no"
+        android:inputType="textMultiLine|textCapSentences"
+        android:padding="12dp"
+        android:saveEnabled="false"
+        android:scrollbars="vertical"
+        android:textAppearance="?attr/textAppearanceBodyLarge" />
+</LinearLayout>
