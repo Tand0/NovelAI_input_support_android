@@ -72,12 +72,12 @@ The top-level items match the prompts that the tree builds:
 
 | Item | Contents |
 | --- | --- |
-| プロンプト | Base prompt: artist names, location, quality and rating |
-| 1キャラクタープロンプト | Character 1 prompt: character name, face, clothes, hair and eyes, and more |
-| 2キャラクタープロンプト | Character 2 prompt |
-| ネガティブプロンプト | Undesired content for the base prompt |
-| 1キャラクターネガティブプロンプト | Undesired content for character 1 |
-| 2キャラクターネガティブプロンプト | Undesired content for character 2 |
+| Prompt | Base prompt: artist names, location, quality and rating |
+| Character 1 prompt | Character 1 prompt: character name, face, clothes, hair and eyes, and more |
+| Character 2 prompt | Character 2 prompt |
+| Negative prompt | Undesired content for the base prompt |
+| Character 1 negative prompt | Undesired content for character 1 |
+| Character 2 negative prompt | Undesired content for character 2 |
 
 > [!NOTE]
 > The sample includes NSFW items.
