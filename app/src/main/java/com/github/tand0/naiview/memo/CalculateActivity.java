@@ -14,18 +14,20 @@ import com.github.tand0.naiview.memo.CalculatorEngine.Key;
 
 /** (C) 電卓の画面。計算そのものは CalculatorEngine が行う */
 public class CalculateActivity extends BaseActivity {
+    /** 電卓の計算をする部品 */
     private CalculatorEngine engine;
     /** 計算結果を出す大きい欄 */
     private TextView display;
     /** 式を出す小さい欄 */
     private TextView expression;
+    /** M (メモリー)、G (GT)、E (エラー) の状態を出す欄 */
     private TextView indicator;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentLayout(R.layout.activity_calculate);
-        findViewById(R.id.button_back).setOnClickListener(v -> finish());
+        setupToolbar();
         findViewById(R.id.button_copy).setOnClickListener(v -> copy());
         findViewById(R.id.button_paste).setOnClickListener(v -> paste());
         engine = getMainApplication().getCalculator();

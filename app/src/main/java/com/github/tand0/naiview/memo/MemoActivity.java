@@ -29,14 +29,21 @@ public class MemoActivity extends BaseActivity {
     /** カーソル位置を保存するときの名前 */
     private static final String STATE_CURSOR = "cursor";
 
+    /** 開いているメモの状態 (画面を回転しても残る) */
     private MemoViewModel memoViewModel;
     /** メモ本体 */
     private EditText memoText;
+    /** 検索の行 */
     private View searchRow;
+    /** 置換の行 */
     private View replaceRow;
+    /** 検索する文字列の入力欄 */
     private EditText searchText;
+    /** 置換後の文字列の入力欄 */
     private EditText replaceText;
+    /** Undo ボタン (戻せる変更が無いときは押せなくする) */
     private View undoButton;
+    /** Redo ボタン (やり直せる変更が無いときは押せなくする) */
     private View redoButton;
 
     /** 本体を削除したので、もう保存しない */

@@ -292,11 +292,11 @@ public class ExplorerActivity extends AppCompatActivity {
     }
 
     /**
-     * when a music is playing (or paused), open the folders down to the folder of the music,
+     * when a music is selected (playing, paused, or stopped), open the folders down to the folder of the music,
      * and scroll to the music. Called when the screen is opened.
      */
     private void revealPlayingMusic() {
-        Uri playing = ((MyApplication) getApplication()).getMusicPlayer().getCurrentUri();
+        Uri playing = ((MyApplication) getApplication()).getMusicPlayer().getSelectedUri();
         if (playing == null) {
             return;
         }
@@ -319,7 +319,7 @@ public class ExplorerActivity extends AppCompatActivity {
     /** the current music or the player state changed: update the highlighted rows */
     private void updatePlayingRow() {
         Uri old = highlightedUri;
-        highlightedUri = ((MyApplication) getApplication()).getMusicPlayer().getCurrentUri();
+        highlightedUri = ((MyApplication) getApplication()).getMusicPlayer().getSelectedUri();
         // the old row (no longer highlighted) and the new row (highlighted, or play / pause icon)
         for (int i = 0; i < rows.size(); i++) {
             MediaTree.Item item = rows.get(i).item;
@@ -465,9 +465,12 @@ public class ExplorerActivity extends AppCompatActivity {
                 MediaTree.Item item = row.item;
                 boolean image = (item.kind == MediaTree.Kind.IMAGE);
                 if (current) {
-                    // play icon while playing, pause icon while paused
-                    boolean playing = ((MyApplication) getApplication()).getMusicPlayer().isPlaying();
-                    holder.icon.setImageResource(playing ? R.drawable.ic_play : R.drawable.ic_pause);
+                    // play icon while playing, pause icon while paused, music icon when stopped
+                    MusicPlayer player = ((MyApplication) getApplication()).getMusicPlayer();
+                    MusicPlayer.State state = player.getState().getValue();
+                    holder.icon.setImageResource(player.isPlaying() ? R.drawable.ic_play
+                            : (state == MusicPlayer.State.STOPPED) ? R.drawable.ic_music
+                            : R.drawable.ic_pause);
                 } else {
                     holder.icon.setImageResource(image ? R.drawable.ic_image : R.drawable.ic_music);
                 }

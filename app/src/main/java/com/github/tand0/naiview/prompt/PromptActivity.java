@@ -97,7 +97,8 @@ public class PromptActivity extends AppCompatActivity {
             finish();
             return true;
         } else if (buttonId == R.id.action_image) {
-            Intent intent = new Intent(this, ImageActivity.class);
+            Intent intent = new Intent(this, ImageActivity.class)
+                    .putExtra(ImageActivity.EXTRA_FROM_PROMPT, true);
             this.startActivity( intent );
             return true;
         }

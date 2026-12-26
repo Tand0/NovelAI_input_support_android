@@ -27,6 +27,7 @@ public class CalculatorEngine {
     /** 整数部がこの値以上になったらエラー */
     private static final BigDecimal LIMIT = BigDecimal.TEN.pow(MAX_DIGITS);
 
+    /** % の計算に使う 100 */
     private static final BigDecimal HUNDRED = BigDecimal.valueOf(100);
 
     /** 割り算と平方根の途中計算の精度 */

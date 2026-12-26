@@ -59,6 +59,12 @@ public class MusicPlayer {
     private final MutableLiveData<State> state = new MutableLiveData<>(State.STOPPED);
     /** player, null when stopped */
     private MediaPlayer player = null;
+    /**
+     * true when the music was stopped (stop button, or played to the end without a next music).
+     * The music stays selected in the explorer mode until another music is played,
+     * or the music stops by an error.
+     */
+    private boolean keepSelection = false;
     /** true while {@link MusicService} runs */
     private boolean serviceRunning = false;
     /** random generator for the random play */
@@ -144,6 +150,19 @@ public class MusicPlayer {
         return uris.get(i);
     }
 
+    /**
+     * the music selected in the explorer mode: the current music while playing or paused,
+     * and also after it was stopped (but not after an error)
+     * @return uri of the selected music, null if none
+     */
+    public Uri getSelectedUri() {
+        Integer i = index.getValue();
+        if ((i == null) || (i < 0) || (uris.size() <= i)) {
+            return null;
+        }
+        return ((state.getValue() != State.STOPPED) || keepSelection) ? uris.get(i) : null;
+    }
+
     /** @return name of the current music */
     public String getCurrentTitle() {
         Integer i = index.getValue();
@@ -182,6 +201,7 @@ public class MusicPlayer {
             return;
         }
         releasePlayer();
+        keepSelection = false;
         index.setValue(i);
         MediaPlayer mp = new MediaPlayer();
         player = mp;
@@ -207,7 +227,7 @@ public class MusicPlayer {
         mp.setOnErrorListener((p, what, extra) -> {
             log("Music error: " + getTitle(i) + " (" + what + ", " + extra + ")");
             if (p == player) {
-                stop();
+                stopOnError();
             }
             return true;
         });
@@ -218,7 +238,7 @@ public class MusicPlayer {
             log("Music: " + getTitle(i));
         } catch (IOException | RuntimeException e) {
             log("Music error: " + getTitle(i) + "\n" + e.getMessage());
-            stop();
+            stopOnError();
         }
     }
 
@@ -246,9 +266,20 @@ public class MusicPlayer {
         }
     }
 
-    /** stop. The position goes back to the beginning. */
+    /**
+     * stop. The position goes back to the beginning.
+     * The music stays selected in the explorer mode.
+     */
     public void stop() {
         releasePlayer();
+        keepSelection = true;
+        setState(State.STOPPED);
+    }
+
+    /** stop by an error. The music is no longer selected in the explorer mode. */
+    private void stopOnError() {
+        releasePlayer();
+        keepSelection = false;
         setState(State.STOPPED);
     }
 
@@ -310,7 +341,8 @@ public class MusicPlayer {
 
     /**
      * the music ended. With continuous play, the next music of the folder is played:
-     * in random order, or in order until the last music of the folder.
+     * in random order, or in order (after the last music, the first music again).
+     * With only one music in the folder, the music is played again.
      */
     private void onCompletion() {
         Integer i = index.getValue();
@@ -333,15 +365,20 @@ public class MusicPlayer {
      * @return index of the next music, or -1 to stop
      */
     static int getNextIndex(int current, int count, boolean continuous, boolean randomOrder, Random random) {
-        if (!continuous || (count <= 1)) {
+        if (!continuous || (count <= 0)) {
             return -1;
+        }
+        if (count == 1) {
+            // only one music: play it again
+            return 0;
         }
         if (randomOrder) {
             // a different music, chosen at random
             int next = random.nextInt(count - 1);
             return (next >= current) ? next + 1 : next;
         }
-        return (current + 1 < count) ? current + 1 : -1;
+        // in order; after the last music, back to the first music
+        return (current + 1) % count;
     }
 
     /**

@@ -2,11 +2,14 @@ package com.github.tand0.naiview.memo;
 
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.MenuItem;
 import android.view.View;
 
 import androidx.annotation.LayoutRes;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -23,6 +26,7 @@ import java.time.format.DateTimeFormatter;
 
 /** メモ帳と電卓の画面に共通する処理 (memo アプリから移植) */
 public abstract class BaseActivity extends AppCompatActivity {
+    /** ログに付ける時刻の書式 */
     private static final DateTimeFormatter LOG_TIME = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     /** ログを持つビューモデル (MyApplication が持っている) */
@@ -60,6 +64,28 @@ public abstract class BaseActivity extends AppCompatActivity {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
+    }
+
+    /**
+     * レイアウトの toolbar (MaterialToolbar) をアクションバーにして、← (戻る) を表示する。
+     * タイトルはマニフェストの android:label。setContentLayout の後に呼ぶ
+     */
+    protected void setupToolbar() {
+        setSupportActionBar(findViewById(R.id.toolbar));
+        ActionBar actionBar = getSupportActionBar();
+        if (actionBar != null) {
+            actionBar.setDisplayHomeAsUpEnabled(true);
+        }
+    }
+
+    /** ← (戻る) を押したら、この画面を閉じる */
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == android.R.id.home) {
+            finish();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 
     /**

@@ -1,7 +1,5 @@
 package com.github.tand0.naiview.memo;
 
-import com.github.tand0.naiview.R;
-
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
@@ -13,13 +11,20 @@ import java.util.List;
 
 /** メモを保存する sqlite (アプリの内部ストレージに置かれる) */
 public class MemoDatabase extends SQLiteOpenHelper {
+    /** sqlite のファイル名 */
     private static final String FILE_NAME = "memo.db";
+    /** データベースのバージョン */
     private static final int VERSION = 1;
 
+    /** メモのテーブル名 */
     private static final String TABLE = "memo";
+    /** ID の列名 */
     private static final String ID = "_id";
+    /** 作成時刻 (1970年からのミリ秒) の列名 */
     private static final String CREATED_AT = "created_at";
+    /** 変更時刻 (1970年からのミリ秒) の列名 */
     private static final String UPDATED_AT = "updated_at";
+    /** メモの内容の列名 */
     private static final String CONTENT = "content";
 
     /** 一覧のタイトルのために読む文字数 */

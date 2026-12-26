@@ -15,8 +15,11 @@ public class UndoHistory {
 
     /** 1回の変更。start の位置の before を after に置き換えた、という意味 */
     public static class Change {
+        /** 変更した位置 (先頭からの文字数) */
         public final int start;
+        /** 変更前の文字列 */
         public final String before;
+        /** 変更後の文字列 */
         public final String after;
 
         Change(int start, String before, String after) {
@@ -26,7 +29,9 @@ public class UndoHistory {
         }
     }
 
+    /** Undo で戻せる変更 (新しいものが先頭) */
     private final Deque<Change> undoStack = new ArrayDeque<>();
+    /** Redo でやり直せる変更 (新しいものが先頭) */
     private final Deque<Change> redoStack = new ArrayDeque<>();
 
     /** 最後に記録したときの全文 */

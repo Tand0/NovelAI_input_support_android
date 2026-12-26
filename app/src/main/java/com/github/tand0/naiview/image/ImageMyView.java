@@ -35,6 +35,7 @@ import java.nio.file.Files;
 import java.util.Locale;
 
 import com.github.tand0.naiview.miviewer.MIViewerActivity;
+import com.github.tand0.naiview.prompt.PromptActivity;
 
 /** my image view.
  * Shows the image buffer of {@link MyApplication}, rotated to fit the screen orientation.
@@ -368,6 +369,7 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         }
         View dialogView = activity.getLayoutInflater().inflate(R.layout.raw_switch, null);
         Button actionBackButton = dialogView.findViewById(R.id.action_back);
+        Button actionPromptButton = dialogView.findViewById(R.id.action_prompt);
         Button shareImageButton = dialogView.findViewById(R.id.action_share_image);
         Button selectPhotosButton = dialogView.findViewById(R.id.action_select_photos);
         //
@@ -380,6 +382,7 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
                 .create();
         //
         actionBackButton.setOnClickListener((v)-> {alertDialog.dismiss(); activity.finish();});
+        actionPromptButton.setOnClickListener((v)-> {alertDialog.dismiss(); openPrompt();});
         shareImageButton.setEnabled(a.getImageBuffer() != null);
         shareImageButton.setOnClickListener((v)-> {alertDialog.dismiss(); shareImage();});
         // shown only when the user allowed only some photos (Android 14+)
@@ -390,6 +393,18 @@ public class ImageMyView extends androidx.appcompat.widget.AppCompatImageView im
         //
         alertDialog.show();
         alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(a.getDownloadFlag());
+    }
+
+    /**
+     * open the prompt activity. When this image activity was opened from the prompt activity,
+     * just go back to it, so that the prompt activities do not pile up.
+     */
+    private void openPrompt() {
+        if (activity.getIntent().getBooleanExtra(ImageActivity.EXTRA_FROM_PROMPT, false)) {
+            activity.finish();
+        } else {
+            activity.startActivity(new Intent(activity, PromptActivity.class));
+        }
     }
 
     /**

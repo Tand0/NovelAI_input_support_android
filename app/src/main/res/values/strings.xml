@@ -237,7 +237,14 @@
     <string name="memo_add">New memo</string>
     <string name="memo_list_empty">No memos yet.\nTap + to create one.</string>
     <string name="memo_no_title">(Blank memo)</string>
-    <string name="memo_updated_at">Updated: %1$s</string>
+    <string name="memo_dates">Updated: %1$s　Created: %2$s</string>
+    <string name="sort">Sort</string>
+    <string name="memo_sort_created_asc">Created (oldest first)</string>
+    <string name="memo_sort_created_desc">Created (newest first)</string>
+    <string name="memo_sort_updated_asc">Updated (oldest first)</string>
+    <string name="memo_sort_updated_desc">Updated (newest first)</string>
+    <string name="memo_sort_title_asc">Title (A to Z)</string>
+    <string name="memo_sort_title_desc">Title (Z to A)</string>
     <string name="memo_hint">Write a memo</string>
     <string name="save">Save</string>
     <string name="undo">Undo</string>

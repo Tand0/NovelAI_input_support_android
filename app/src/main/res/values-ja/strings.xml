@@ -235,7 +235,14 @@
     <string name="memo_add">新規メモ</string>
     <string name="memo_list_empty">メモはまだありません。\n＋ボタンで作成できます。</string>
     <string name="memo_no_title">(空のメモ)</string>
-    <string name="memo_updated_at">変更: %1$s</string>
+    <string name="memo_dates">変更: %1$s　作成: %2$s</string>
+    <string name="sort">ソート</string>
+    <string name="memo_sort_created_asc">作成昇順</string>
+    <string name="memo_sort_created_desc">作成降順</string>
+    <string name="memo_sort_updated_asc">更新昇順</string>
+    <string name="memo_sort_updated_desc">更新降順</string>
+    <string name="memo_sort_title_asc">タイトル昇順</string>
+    <string name="memo_sort_title_desc">タイトル降順</string>
     <string name="memo_hint">メモを入力</string>
     <string name="save">保存</string>
     <string name="undo">元に戻す</string>

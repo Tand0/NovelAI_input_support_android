@@ -15,7 +15,11 @@ import com.github.tand0.naiview.databinding.ActivityImageBinding;
  * @author T.Ando
  */
 public class ImageActivity extends AppCompatActivity {
-
+    /**
+     * Intent extra (boolean): true when opened from {@link com.github.tand0.naiview.prompt.PromptActivity}.
+     * Then the "prompt" button of the dialog goes back instead of opening a new prompt activity.
+     */
+    public static final String EXTRA_FROM_PROMPT = "from_prompt";
 
     /** binding */
     private ActivityImageBinding binding;

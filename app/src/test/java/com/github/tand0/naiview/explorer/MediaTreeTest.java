@@ -106,13 +106,16 @@ public class MediaTreeTest {
         Random random = new Random(1);
         assertEquals(1, MusicPlayer.getNextIndex(0, 3, true, false, random));
         assertEquals(2, MusicPlayer.getNextIndex(1, 3, true, false, random));
-        // the last song of the folder: stop
-        assertEquals(-1, MusicPlayer.getNextIndex(2, 3, true, false, random));
+        // the last song of the folder: back to the first song
+        assertEquals(0, MusicPlayer.getNextIndex(2, 3, true, false, random));
         // not continuous: stop
         assertEquals(-1, MusicPlayer.getNextIndex(0, 3, false, false, random));
         assertEquals(-1, MusicPlayer.getNextIndex(0, 3, false, true, random));
-        // one song: stop
-        assertEquals(-1, MusicPlayer.getNextIndex(0, 1, true, true, random));
+        // one song: play it again (in order and random)
+        assertEquals(0, MusicPlayer.getNextIndex(0, 1, true, false, random));
+        assertEquals(0, MusicPlayer.getNextIndex(0, 1, true, true, random));
+        // one song, not continuous: stop
+        assertEquals(-1, MusicPlayer.getNextIndex(0, 1, false, false, random));
     }
 
     @Test

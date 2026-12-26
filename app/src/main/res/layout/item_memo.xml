@@ -18,7 +18,7 @@
         android:textAppearance="?attr/textAppearanceTitleMedium"
         tools:text="title" />
 
-    <!-- 2行目: 変更時刻 -->
+    <!-- 2行目: 変更時刻と作成時刻 -->
     <TextView
         android:id="@+id/date"
         android:layout_width="match_parent"
