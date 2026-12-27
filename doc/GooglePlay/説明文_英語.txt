@@ -1,0 +1,48 @@
+[App name] (max 30 characters)
+NAIView - Prompts for NovelAI
+
+[Short description] (max 80 characters)
+Build NovelAI prompts as a tree and read the prompts embedded in your images.
+
+[Full description] (max 4000 characters)
+NAIView helps you organize and build prompts for the NovelAI image generation service as a tree. You can also browse your generated images and read the prompts embedded in them.
+
+Note: this app does not generate images. Paste the prompts you build into NovelAI to use them.
+
+ORGANIZE PROMPTS AS A TREE
+- Sort words into folders
+- Choose how each folder is used, such as "use everything" or "pick one"
+- Turn items off for a while without deleting them
+- Save the tree in the app or as a JSON file, or share it with other apps
+
+EDIT PROMPTS
+- Build the prompt from the tree automatically
+- Edit the prompts and negative prompts separately for the base and up to two characters
+
+READ PROMPTS FROM IMAGES
+- Read the prompts embedded in PNG and JPEG images
+- Open an image by sharing it from another app
+- Choose in the settings whether to also read the generation settings and the seed
+
+ANIMATE IMAGES
+- Add effects such as vibration, concentrated lines, sparkles and a color filter
+
+BROWSE IMAGES AND MUSIC
+- See the folders that hold images or music as a tree
+- Play music in the background, with continuous and random playback
+
+MEMO AND CALCULATOR
+- A memo pad with search, replace and undo
+- A simple calculator
+
+PRIVACY
+- No ads
+- Your prompts and memos stay on your device and are not sent to any server
+
+REQUIREMENTS
+Android 15 or later
+
+This is an unofficial app made by an individual. It is not affiliated with the company that runs NovelAI.
+
+The source code is available on GitHub.
+https://github.com/Tand0/NovelAI_input_support_android
