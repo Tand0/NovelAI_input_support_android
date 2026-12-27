@@ -6,13 +6,20 @@ p{font-size:39px;line-height:1.4;margin-top:20px;color:#e3d5ff;font-weight:600}
 #a{position:absolute;left:50px;right:50px;top:440px;bottom:60px;display:flex;flex-direction:column;justify-content:center;gap:44px}
 .c{position:relative;flex:none;border-radius:36px;overflow:hidden;border:6px solid #ffffff30;background:#141218}
 .c img{position:absolute;max-width:none}</style><h1 id=h></h1><p id=s></p><div id=a></div><script>
-// 引数: 番号。[見出し, 説明, [画像, 切り出しの上端, 下端, 左端, 幅 (元の画素)], ...]
+// 引数: 番号 (英語版は番号の後に en)。[見出し, 説明, [画像, 切り出しの上端, 下端, 左端, 幅 (元の画素)], ...]。英語版は en/ の画像を使う
+const q=location.search.slice(1),en=q.endsWith("en"),n=parseInt(q);
 const L=[["プロンプトを<br>ツリーで整理","まとめて使う・1つ選ぶ・使わない、を切り替え",["src_tree.png",180,2490]],
 ["ツリーから<br>プロンプトを作成","ベースと、2人までのキャラクターに対応",["src_tree.png",1166,2230,0,1060],["src_prompt.png",180,520,0,1060]],
 ["生成した画像を<br>見る・読み取る","画像に埋め込まれたプロンプトを取り出せる",["src_image.png",82,2466,0,1588]],
 ["画像と音楽を<br>フォルダから開く","音楽はバックグラウンドでも再生",["src_explorer.png",180,1135],["src_music.png",200,750]],
-["思いついたことを<br>メモに残す","検索・置換や元に戻す操作、電卓も付属",["src_memo.png",195,725,0,900]]];
-const [h,s,...C]=L[+location.search.slice(1)],W=956;
+["思いついたことを<br>メモに残す","検索・置換や元に戻す操作、電卓も付属",["src_memo.png",195,725,0,900]]][n];
+const E=[["Organize prompts<br>as a tree","Use all, pick one, or turn items off"],
+["Build prompts<br>from the tree","For the base and up to two characters"],
+["View images and<br>read their prompts","Get the prompts embedded in your images"],
+["Open images and<br>music by folder","Music keeps playing in the background"],
+["Keep your ideas<br>in memos","With search, replace, undo and a calculator"]][n];
+if(en){L[0]=E[0];L[1]=E[1];for(const c of L.slice(2))if(c[0]!="src_image.png")c[0]="en/"+c[0]}
+const [h,s,...C]=L,W=956;
 document.getElementById('h').innerHTML=h;document.getElementById('s').textContent=s;
 for(const [f,t,b,x=0,w=1600] of C){const k=W/w,c=document.createElement('div'),i=new Image();c.className='c';c.style.height=(b-t)*k+12+'px';
 i.src=f;i.style.cssText=`width:${1600*k}px;left:${-x*k}px;top:${-t*k}px`;c.append(i);document.getElementById('a').append(c)}</script>
