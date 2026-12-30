@@ -89,10 +89,10 @@
     <string name="action_save_external">Save</string>
     <string name="action_load">Load</string>
     <string name="action_connect_to">Connect to The Internet</string>
-    <string name="action_policy">Privacy Policy and Overview</string>
+    <string name="action_policy">Privacy Policy</string>
     <string name="action_back">&lt;-</string>
     <string name="action_clear">Clear</string>
-    <string name="privacy_policy_url">https://github.com/Tand0/NovelAI_input_support_android/blob/main/README.md</string>
+    <string name="privacy_policy_url">https://github.com/Tand0/NovelAI_input_support_android/blob/main/doc/privacy-policy.md</string>
     <string name="privacy_report_url">https://github.com/Tand0/NovelAI_input_support_android/issues</string>
 
     <string name="menu_move">Action</string>

@@ -82,10 +82,10 @@
     <string name="action_save_external">セーブ</string>
     <string name="action_load">ロード</string>
     <string name="action_connect_to">ネット接続</string>
-    <string name="action_policy">プライバシポリシーと説明</string>
+    <string name="action_policy">プライバシーポリシー</string>
     <string name="action_back">戻る</string>
     <string name="action_clear">クリア</string>
-    <string name="privacy_policy_url">https://github.com/Tand0/NovelAI_input_support_android/blob/main/README.md</string>
+    <string name="privacy_policy_url">https://github.com/Tand0/NovelAI_input_support_android/blob/main/doc/privacy-policy.md</string>
     <string name="privacy_report_url">https://github.com/Tand0/NovelAI_input_support_android/issues</string>
 
     <string name="menu_move">実行</string>
