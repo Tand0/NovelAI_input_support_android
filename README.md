@@ -124,11 +124,13 @@ When you add or change a dependency, also update `ENTRIES` in
 
 ## Privacy policy
 
+The full policy is in [doc/privacy-policy.md](doc/privacy-policy.md). In short:
+
 - **Free software.** The app is distributed under the Apache License 2.0 and comes with no warranty. Use it at your own risk.
 - **No ads and no tracking.**
 - **No camera access.**
 - **Storage.** The app reads images and music that you choose or that are in the media store. It writes images and prompt trees (JSON) only to files you choose. Settings, prompts and memos stay in the app's own storage on the device.
-- **Network.** The app does not talk to the NovelAI API or any other server. It has the `INTERNET` permission only to open this privacy policy. The privacy policy and issue report buttons open GitHub pages in your browser.
+- **Network.** The app does not talk to the NovelAI API or any other server. Versions up to 1.0.132 declare the `INTERNET` permission but do not use it; later versions do not have it. The privacy policy and issue report buttons open GitHub pages in your browser.
 - **Personal data.** The app collects and sends no personal information beyond what is listed above.
 
 ## License
